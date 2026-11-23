@@ -6,11 +6,7 @@
  * and returns a normalized {@link ComplianceVerdict}.
  */
 
-import type {
-  ComplianceVerdict,
-  EvaluationResponse,
-  RamenReceipt,
-} from "./types.js";
+import type { ComplianceVerdict, EvaluationResponse } from "./types.js";
 import {
   generateGoverned as executeGoverned,
   generateGovernedStream as streamGoverned,
@@ -20,7 +16,9 @@ import type {
   GovernedCompleteData,
   GovernedStreamEvent,
 } from "./governed-types.js";
-import { signedVerdictProblem, AUDIT_PUBLIC_KEYS } from "./verifier.js";
+import { AUDIT_PUBLIC_KEYS } from "./verifier.js";
+import { normalizeEvaluation } from "./verdict.js";
+import { RamenTrialClient, type RamenTrialClientOptions } from "./trial.js";
 import { RamenApiError, ReceiptVerificationError } from "./errors.js";
 import { parseErrorBody, transportError, type Transport } from "./http.js";
 import { MemoryMeshApi } from "./memory/MemoryMesh.js";
@@ -106,7 +104,11 @@ export class RamenClient {
   readonly receipts: ReceiptsApi;
 
   constructor(opts: RamenClientOptions) {
-    if (!opts.apiKey) throw new Error("RamenClient requires a non-empty apiKey");
+    if (!opts.apiKey) {
+      throw new Error(
+        "RamenClient requires a non-empty apiKey. For the public keyless trial use RamenClient.trial().",
+      );
+    }
     this.apiKey = opts.apiKey;
     this.baseUrl = opts.baseUrl ?? DEFAULT_BASE_URL;
     this.providerKey = opts.providerKey;
@@ -127,6 +129,18 @@ export class RamenClient {
     this.memory = new MemoryMeshApi(transport);
     this.bundles = new BundlesApi(transport);
     this.receipts = new ReceiptsApi(transport);
+  }
+
+  /**
+   * Create a {@link RamenTrialClient} for the public keyless trial
+   * (`POST /api/v1/paas/try`).
+   *
+   * This is an explicit opt-in. The returned client holds no API key and sends
+   * no credentials, and `new RamenClient(...)` never falls back to it when a
+   * key is missing.
+   */
+  static trial(opts: RamenTrialClientOptions = {}): RamenTrialClient {
+    return new RamenTrialClient(opts);
   }
 
   /**
@@ -246,43 +260,7 @@ export class RamenClient {
   }
 
   /** Verify the receipt (if present) and shape the normalized verdict. */
-  private async normalize(data: EvaluationResponse, input: string): Promise<ComplianceVerdict> {
-    const receipt: RamenReceipt | undefined = data.receipt;
-
-    let receiptVerified = false;
-    let receiptReason: string | undefined;
-    if (receipt?.canonical_payload) {
-      // The signed verdict must match the response's own `allowed`, and the
-      // signed timestamp, policy ids and anchors must match the response.
-      const problem = await signedVerdictProblem(receipt, input, data.allowed === true ? 1 : 0, this.publicKeys, {
-        executedAt: data.executed_at,
-        policyIds: data.policy_ids ?? [],
-        statutoryAnchors: data.statutory_anchors ?? [],
-      });
-      receiptVerified = problem === null;
-      receiptReason = problem ?? undefined;
-    }
-
-    const steeringParts: string[] = [];
-    // Guard against a malformed 200 body: these are typed as required arrays,
-    // but the response is untrusted JSON, so default to [] before iterating.
-    for (const v of data.total_violations ?? []) {
-      if (v.recovery_instruction) steeringParts.push(v.recovery_instruction);
-    }
-    for (const r of data.results ?? []) {
-      if (r.instruction) steeringParts.push(r.instruction);
-    }
-
-    return {
-      allowed: data.allowed,
-      steering: steeringParts.length ? steeringParts.join(" | ") : null,
-      policyIds: data.policy_ids ?? [],
-      statutoryAnchors: data.statutory_anchors ?? [],
-      receipt,
-      receiptVerified,
-      receiptReason,
-      receiptAlert: data.receipt_alert,
-      data,
-    };
+  private normalize(data: EvaluationResponse, input: string): Promise<ComplianceVerdict> {
+    return normalizeEvaluation(data, input, this.publicKeys);
   }
 }

@@ -17,11 +17,13 @@ Requires **Python ≥ 3.10**. Dependencies:
 ---
 
 ## API Key
-
-To use this SDK, you must mint an API Key. We offer a **Free Starter Tier**
-(1,000 evaluations/month, BYOK) which includes full access to our Core IT
-Security bundle. Mint your key at:
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered
+preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
+Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
+**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+To evaluate first without an account, see
+[Try without an API key](#try-without-an-api-key).
 
 ---
 
@@ -39,8 +41,71 @@ pip install -e core-clients/python
 
 ---
 
-## Usage
+## Try without an API key
 
+`RamenClient.trial()` returns a `RamenTrialClient` for the public trial route,
+`POST /api/v1/paas/try`. It needs no account, sends no credentials, and
+verifies the signed receipt locally before it returns.
+
+```python
+from ramen_ai import RamenClient
+
+with RamenClient.trial() as trial:
+    verdict = trial.try_evaluate(
+        "rm -rf / --no-preserve-root",
+        bundle_id="ramen__shield_core_it",
+    )
+
+print(verdict["allowed"])                 # False
+print(verdict["receipt_verified"])        # True
+print(verdict["data"]["receipt"]["id"])   # "trial_<uuid>"
+print(verdict["trial"]["remaining"])      # evaluations left today
+```
+
+There is also a one-shot form, `try_evaluate(input_text, bundle_id=...)`, that
+builds a client for a single call. `RamenClient(api_key)` stays strict and
+never falls back to the trial when a key is missing, so an unset
+`RAMEN_API_KEY` cannot silently become a trial call.
+
+| Trial rule | Value |
+|---|---|
+| Bundle | Exactly one `bundle_id` per request, from `TRIAL_BUNDLE_IDS` (all seven production bundles) |
+| Request fields | `input` and one bundle only. No `policy_ids`, `context`, `attestation`, or provider key |
+| Body size | 2,048 bytes of UTF-8 JSON (`TRIAL_MAX_BODY_BYTES`), checked before the request is sent |
+| Allowance | 10 per day per network, 30 per day per ASN, 150 per day overall, reset at 00:00 UTC |
+| Receipt | Schema V5 Ed25519, id `trial_<uuid>`, verified against the pinned key. Trial receipts are not stored in the receipt ledger |
+
+`RamenTrialClient(*, base_url, timeout, require_verified_receipt, public_keys,
+transport)` has no parameter for an API key, provider key or headers.
+`require_verified_receipt` defaults to `True`: a missing or unverifiable
+receipt raises `ReceiptVerificationError`. The `X-Ramen-Trial-*` headers arrive
+as `verdict["trial"]` (`limit`, `remaining`, `reset_epoch_seconds`); a header
+the server did not send is absent.
+
+Failures are typed. `RamenTrialError` subclasses `RamenApiError` and carries
+`quota` and `retry_after_seconds`. A 429 raises `TrialLimitError`, whose
+`scope` is `"network"`, `"asn"`, `"global"` or `"burst"`, with
+`reset_epoch_seconds` and `signup_url`. Nothing retries or waits for you.
+
+```python
+from ramen_ai import TrialLimitError
+
+try:
+    verdict = trial.try_evaluate(text, bundle_id=bundle_id)
+except TrialLimitError as error:
+    print(error.scope, error.retry_after_seconds, error.signup_url)
+    raise  # a raised error is a denial
+```
+
+A body over the limit raises `ValueError` before any request. Server
+rejections keep their codes, for example `TRIAL_BUNDLE_NOT_ALLOWED` (403, with
+`details["allowed_bundle_ids"]`), `TRIAL_PAYLOAD_TOO_LARGE` (413) and
+`TRIAL_UNAVAILABLE` (503). Transport failures propagate as
+`httpx.TransportError`. For policy ids, `context`, higher volume or
+generation, create an API key.
+
+---
+## Usage
 The SDK supports two architectural approaches. Choose the passive firewall when
 your application already owns generation and agent state. Choose the active
 cascade when you want ramen ai to orchestrate generation, policy evaluation,
@@ -134,7 +199,7 @@ sequenceDiagram
 #### Non-streaming governed generation
 
 Python BYOK credentials are per-call parameters. Passing `provider_key`
-explicitly funds generation on Starter and Professional tiers; the client
+explicitly funds generation on the Free tier; the client
 forwards it as `X-Provider-Key` only for that request.
 
 ```python
@@ -156,7 +221,7 @@ with RamenClient(api_key=os.environ["RAMEN_API_KEY"]) as client:
                 temperature=0.2,
                 max_tokens=1024,
             ),
-            provider_key=os.environ["OPENAI_API_KEY"],  # Starter/Professional
+            provider_key=os.environ["OPENAI_API_KEY"],  # Free tier
             provider_name="openai",                     # use "google" for Gemini
         )
 
@@ -190,7 +255,7 @@ with RamenClient(api_key=os.environ["RAMEN_API_KEY"]) as client:
                 temperature=0.2,
                 max_tokens=1024,
             ),
-            provider_key=os.environ["OPENAI_API_KEY"],  # Starter/Professional
+            provider_key=os.environ["OPENAI_API_KEY"],  # Free tier
             provider_name="openai",
         ):
             if event.event == "status":
@@ -245,9 +310,9 @@ from `1` through `4096`; callers should not rely on runtime type coercion.
 
 ## Bring Your Own Key (BYOK)
 
-The **Starter** and **Professional** tiers are BYOK. The ramen-ai backend runs
-LLM inference using your provider key rather than a platform-managed key,
-keeping generation costs transparent and under your control.
+The **Free** tier is BYOK. The ramen ai backend runs LLM inference using your
+provider key rather than a platform-managed key, keeping generation costs
+transparent and under your control.
 
 You need two keys:
 
@@ -278,9 +343,9 @@ result = client.generate_governed(
 **Supported provider names:** `"openai"` (default) | `"anthropic"` |
 `"google"` | `"synthetic"` | `"hyperbolic"`.
 
-**Enterprise tier** users have keys managed server-side—omit `provider_key` and
-`provider_name`. Without `provider_key`, the API returns `402 Payment Required`
-on Starter and Professional tiers.
+**Professional** and **Enterprise** use managed inference, so omit `provider_key`
+and `provider_name`. Without `provider_key`, the API returns `402 Payment Required`
+(`BYOK_KEY_REQUIRED`) on the Free tier.
 
 ---
 
@@ -337,7 +402,7 @@ result = client.evaluate_compliance(
 | `bundle_ids` | `list[str]` | Pre-built bundle slugs. At least one of `bundle_ids` or `policy_ids` must be supplied. |
 | `policy_ids` | `list[str]` | Explicit policy UUIDs. Use for raw policy testing without a bundle. |
 | `context` | `dict[str, str]` | Optional string-keyed metadata forwarded to the audit log (e.g. `{"agent_id": "my-agent", "run_id": "abc"}`). |
-| `provider_key` | `str` | BYOK — your LLM provider key. Forwarded as `X-Provider-Key`. Required on Starter/Professional tiers. |
+| `provider_key` | `str` | BYOK — your LLM provider key. Forwarded as `X-Provider-Key`. Required on the Free tier. |
 | `provider_name` | `str` | BYOK — provider routing hint alongside `provider_key`. One of `"openai"` (default), `"anthropic"`, `"google"`, `"synthetic"`, `"hyperbolic"`. Forwarded as `X-Provider`. Ignored when `provider_key` is absent. |
 
 **Raises** `ValueError` if neither `bundle_ids` nor `policy_ids` is supplied.
@@ -552,7 +617,7 @@ Common HTTP errors:
 
 | Status | Cause |
 |---|---|
-| `402 Payment Required` | `provider_key` missing on Starter/Pro tier |
+| `402 Payment Required` | `provider_key` missing on the Free tier |
 | `401 Unauthorized` | Invalid or expired `api_key` |
 | `429 Too Many Requests` | Rate limit exceeded |
 | `422 Unprocessable Entity` | `input_text` exceeds 50,000 characters |
@@ -643,8 +708,14 @@ def test_allowed(httpx_mock: HTTPXMock):
     assert result["allowed"] is True
 ```
 
----
+### Testing the trial
 
+`RamenClient.trial(transport=..., public_keys=...)` accepts the same
+`httpx.MockTransport` and a `public_keys` override, so a handler that returns
+a receipt signed with a throwaway key exercises `try_evaluate` end to end with
+no network call.
+
+---
 ## Running the tests
 
 ```bash
@@ -666,7 +737,7 @@ pytest -v
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility and exclusion: coverage dates, exclusion clauses, verified inspection evidence, scheduled limits |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability: verified, current evidence tokens before regulated records are submitted or routed |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The public trial accepts all seven bundles.
 
 Every slug above is exported from `ramen_ai` as a `*_BUNDLE_ID` constant, and `PRODUCTION_BUNDLE_IDS` lists them all.
 

@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 license = { text = "Proprietary" }
 dependencies = [
     "langchain-core>=0.2.0",
-    "ramen-ai-core",
+    "ramen-ai-core>=0.3.5",
     "httpx>=0.27.0",
     "cryptography>=42.0.0",
 ]

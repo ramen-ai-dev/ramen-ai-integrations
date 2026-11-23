@@ -23,7 +23,7 @@
     "example:live": "tsx examples/live_interception_test.ts"
   },
   "dependencies": {
-    "@ramen-ai/node-core": "^0.3.4"
+    "@ramen-ai/node-core": "^0.3.6"
   },
   "peerDependencies": {
     "@microsoft/agent-governance-sdk": ">=3.7.0"

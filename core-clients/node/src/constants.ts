@@ -48,3 +48,13 @@ export const INDUSTRIAL_IOT_ACTUATION_INVARIANCE_POLICY_IDS: readonly string[] =
 ]);
 
 export const FORGE_DEFAULT_BASE_URL = "https://forge.ramenai.dev";
+
+/** Public trial route (`POST`), served without an API key. */
+export const TRIAL_PATH = "/api/v1/paas/try";
+/** Largest trial request body in bytes. The server answers 413 above it. */
+export const TRIAL_MAX_BODY_BYTES = 2048;
+/**
+ * Bundles the public trial accepts, one per request. The server enforces the
+ * list, so use this for documentation and UI rather than for client checks.
+ */
+export const TRIAL_BUNDLE_IDS: readonly string[] = Object.freeze([...PRODUCTION_BUNDLE_IDS]);

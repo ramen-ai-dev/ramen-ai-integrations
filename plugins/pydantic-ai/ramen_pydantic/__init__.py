@@ -15,7 +15,7 @@ Quick start::
     firewall = ramen_firewall(
         api_key=os.environ["RAMEN_API_KEY"],
         bundle_ids=["ramen__shield_core_it"],
-        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: Starter/Pro tiers
+        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: required on the Free tier
     )
 
     agent = Agent("openai:gpt-4o-mini")
@@ -23,6 +23,15 @@ Quick start::
     @agent.tool(args_validator=firewall)
     def fetch_docs(ctx: RunContext[None], query: str) -> str:
         return f"docs for {query}"
+
+Without an API key, use the keyless trial (10 evaluations per day per network)::
+
+    from ramen_ai import RamenClient
+
+    firewall = ramen_firewall(
+        client=RamenClient.trial(),
+        bundle_ids=["ramen__shield_core_it"],
+    )
 """
 
 from .exceptions import RamenSafetyException

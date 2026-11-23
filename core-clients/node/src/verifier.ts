@@ -17,6 +17,13 @@ export const AUDIT_PUBLIC_KEYS: Record<string, string> = {
   ramen_pk_v1: "MCowBQYDK2VwAyEA8iTL9lJGYn2alGn1yMWVAIqLImTpADb9CqaLhisTuto=",
 };
 
+const TRIAL_RECEIPT_ID = /^trial_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when `id` has the `trial_<uuid>` shape of a public trial receipt. */
+export function isTrialReceiptId(id: unknown): boolean {
+  return typeof id === "string" && TRIAL_RECEIPT_ID.test(id);
+}
+
 /** Decode a base64 or base64url string into an ArrayBuffer. */
 function fromBase64(b64: string): ArrayBuffer {
   const standard = b64.replace(/-/g, "+").replace(/_/g, "/");

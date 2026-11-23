@@ -75,3 +75,21 @@ export interface ComplianceVerdict {
   receiptAlert?: string;
   data: EvaluationResponse;
 }
+
+/** Where a public trial limit was applied. `unknown` covers a scope this SDK does not know yet. */
+export type TrialScope = "network" | "asn" | "global" | "burst" | "unknown";
+
+/** Daily trial allowance reported by the `X-Ramen-Trial-*` response headers. Each field is absent when the header was. */
+export interface TrialQuota {
+  /** `X-Ramen-Trial-Limit`: evaluations per UTC day for the caller's network. */
+  limit?: number;
+  /** `X-Ramen-Trial-Remaining`: evaluations left today. */
+  remaining?: number;
+  /** `X-Ramen-Trial-Reset`: epoch seconds of the next 00:00 UTC reset. */
+  resetEpochSeconds?: number;
+}
+
+/** A {@link ComplianceVerdict} from the public trial, plus the caller's remaining allowance. */
+export interface TrialVerdict extends ComplianceVerdict {
+  trial: TrialQuota;
+}

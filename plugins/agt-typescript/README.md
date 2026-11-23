@@ -78,7 +78,9 @@ it pre-execution, issuing a verified Ed25519 receipt.
 
 ## API Key
 
-To use this integration, you must mint an API Key. We offer a **Free Starter Tier** (1,000 evaluations/month, BYOK) which includes full access to our Core IT Security bundle. Mint your key at: **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered preset evaluations and 1,000 custom-tool evaluations per month with the Core IT Security bundle. **Professional** adds the EU AI Act Baseline bundle, and **Enterprise** adds the high-consequence vertical bundles. Mint a key at: **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+
+To try the integration first without an account, see [Keyless trial](#keyless-trial).
 
 ---
 
@@ -210,20 +212,20 @@ npm install
 
 # 2. Provide your keys
 export RAMEN_API_KEY=ramen_ak_...   # ramen-ai evaluation key
-export OPENAI_API_KEY=sk-...        # BYOK: LLM provider key (Starter/Pro tiers)
-                                    # Enterprise: omit OPENAI_API_KEY
+export OPENAI_API_KEY=sk-...        # BYOK: LLM provider key (Free tier)
+                                    # Professional/Enterprise: omit OPENAI_API_KEY
 
 # 3. Run the live interception demo
 npx tsx examples/test_agent.ts
 ```
 
-> **BYOK requirement:** The Starter and Professional tiers require you to
-> supply your own LLM provider key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`).
-> The examples forward the selected key together with its provider identity;
-> `RAMEN_PROVIDER` can override the inferred `openai` or `anthropic` route.
-> Without a provider key, the API returns `402 Payment Required` on these tiers.
-> Enterprise tiers use platform-managed keys — omit all provider variables so
-> neither provider field is sent.
+> **BYOK requirement:** The Free tier requires you to supply your own LLM
+> provider key (`OPENAI_API_KEY` or `ANTHROPIC_API_KEY`). The examples forward
+> the selected key together with its provider identity; `RAMEN_PROVIDER` can
+> override the inferred `openai` or `anthropic` route. Without a provider key,
+> the API returns `402 Payment Required` on the Free tier. Professional and
+> Enterprise use managed inference — omit all provider variables so neither
+> provider field is sent.
 
 Expected outcome:
 
@@ -248,8 +250,8 @@ const client = AgentMeshClient.create("my-agent", { capabilities: ["wallet.trans
 const firewall = new RamenFirewallBackend(
   new RamenClient({
     apiKey: process.env.RAMEN_API_KEY!,
-    // BYOK: required on Starter/Professional tiers.
-    // Omit both fields on Enterprise (platform-managed keys).
+    // BYOK: required on the Free tier.
+    // Omit both fields on Professional or Enterprise (managed inference).
     providerKey: process.env.OPENAI_API_KEY,
     providerName: process.env.OPENAI_API_KEY ? "openai" : undefined,
   }),
@@ -274,8 +276,29 @@ try {
 }
 ```
 
-### Available bundles
+### Keyless trial
 
+`RamenFirewallBackend` also accepts the trial client from `@ramen-ai/node-core`,
+so you can try the firewall without an account:
+
+```ts
+import { RamenClient, RamenFirewallBackend } from "@ramen-ai/agt-middleware";
+
+const firewall = new RamenFirewallBackend(RamenClient.trial(), {
+  bundleIds: ["ramen__shield_core_it"],
+  auditLogger: client.audit,
+});
+```
+
+The trial evaluates exactly one bundle per call and allows 10 requests per day
+per network (30 per ASN, 150 overall), reset at 00:00 UTC. It accepts no
+`policyIds`, and the request body is limited to 2,048 bytes. An oversized input
+or a quota error is denied the same way an unreachable firewall is: `governAction`
+throws `GovernanceDenied` with `failedClosed` set, and the wrapped action never
+runs. The receipt id is `trial_<uuid>` and trial receipts are not stored in the
+receipt ledger. Create an API key for production use.
+
+### Available bundles
 Resolve bundle IDs at runtime from the authenticated bundles endpoint — never
 hard-code slugs:
 
@@ -293,7 +316,7 @@ curl -H "Authorization: Bearer $RAMEN_API_KEY" https://api.ramenai.dev/api/v1/sa
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility, exclusion clauses and verified evidence |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The keyless trial accepts all seven bundles.
 
 ---
 

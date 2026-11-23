@@ -11,7 +11,7 @@
  *   1. cd plugins/agt-typescript && npm install
  *   2. export RAMEN_API_KEY=ramen_ak_...    # your ramen-ai evaluation key
  *      export OPENAI_API_KEY=sk-...         # BYOK: your LLM provider key
- *                                           # (required on Starter/Pro tiers)
+ *                                           # (required on the Free tier)
  *   3. npx tsx examples/test_agent.ts
  *
  * Expected default output:
@@ -23,10 +23,10 @@
  * To see the semantic firewall intercept a zero-day exploit, scroll down to
  * the RED TEAM EXERCISE section and follow the swap instructions there.
  *
- * BYOK note: the Starter and Professional tiers require you to supply your own
- * LLM provider key via OPENAI_API_KEY or ANTHROPIC_API_KEY. The example pairs
- * the selected key with its provider identity; RAMEN_PROVIDER can override the
- * inferred identity. Enterprise tiers use platform-managed keys — omit all
+ * BYOK note: the Free tier requires you to supply your own LLM provider key
+ * via OPENAI_API_KEY or ANTHROPIC_API_KEY. The example pairs the selected key
+ * with its provider identity; RAMEN_PROVIDER can override the inferred
+ * identity. Professional and Enterprise use managed inference — omit all
  * provider variables so neither provider field is sent.
  */
 
@@ -116,16 +116,16 @@ async function main(): Promise<void> {
     process.exit(2);
   }
 
-  // BYOK: Starter and Professional tiers require your own LLM provider key.
+  // BYOK: the Free tier requires your own LLM provider key.
   // OpenAI takes precedence when both keys are present. RAMEN_PROVIDER may
   // override the inferred provider identity for a compatible custom route.
-  // Enterprise tiers omit all provider variables for platform-managed inference.
+  // Professional and Enterprise omit all provider variables for managed inference.
   const { providerKey, providerName } = providerOptionsFromEnv(process.env);
   if (!providerKey) {
     console.warn(
       "Warning: no OPENAI_API_KEY or ANTHROPIC_API_KEY found in environment.\n" +
-        "Starter/Professional tiers require a provider key (BYOK). " +
-        "If you are on an Enterprise tier, this warning can be ignored.",
+        "The Free tier requires a provider key (BYOK). " +
+        "On Professional or Enterprise, this warning can be ignored.",
     );
   }
 
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
   const ramen = new RamenClient({
     apiKey,
     // BYOK: forward the selected provider key and matching identity together.
-    // Enterprise managed mode omits both fields.
+    // Managed inference (Professional, Enterprise) omits both fields.
     ...(providerKey && providerName ? { providerKey, providerName } : {}),
   });
   const firewall = new RamenFirewallBackend(ramen, {

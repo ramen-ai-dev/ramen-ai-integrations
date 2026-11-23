@@ -35,7 +35,7 @@ from uuid import UUID
 
 from langchain_core.callbacks.base import BaseCallbackHandler
 
-from ramen_ai import RamenClient
+from ramen_ai import RamenClient, RamenTrialClient
 
 from .exceptions import RamenSafetyException
 
@@ -51,21 +51,28 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
     ----------
     api_key:
         ramen-ai bearer token (``ramen_ak_...``).  Load from the environment
-        — never hard-code.
+        — never hard-code.  Pass this or *client*, not both.
+    client:
+        An existing :class:`ramen_ai.RamenClient`, or the keyless trial client
+        from ``RamenClient.trial()``.  A trial client evaluates exactly one
+        bundle per call, accepts no *policy_ids*, *provider_key* or
+        *provider_name*, and sends no *context*.  The handler does not close a
+        client it was given; *base_url* and *timeout* then belong to that
+        client.
     bundle_ids:
         One or more pre-built bundle slugs to evaluate against
-        (e.g. ``["ramen__shield_core_it"]``).
+        (e.g. ``["ramen__shield_core_it"]``).  The trial takes exactly one.
     policy_ids:
         Explicit policy UUIDs.  At least one of *bundle_ids* or *policy_ids*
         must be non-empty.
     provider_key:
         BYOK — your LLM provider API key (OpenAI, Anthropic, etc.).
-        Required on Starter / Professional tiers; forwarded as the
-        ``X-Provider-Key`` header.  Omit on Enterprise.
+        Required on the Free tier; forwarded as the ``X-Provider-Key``
+        header.  Omit on tiers with managed inference.
     provider_name:
         Provider identifier paired with ``provider_key`` (for example,
         ``"openai"`` or ``"anthropic"``); forwarded as the
-        ``X-Provider`` header. Omit on Enterprise.
+        ``X-Provider`` header. Omit with managed inference.
     base_url:
         Override the ramen-ai API base URL (for staging / local testing).
     timeout:
@@ -100,6 +107,15 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
             )
         except RamenSafetyException as exc:
             print(f"Blocked: {exc.steering}")
+
+    Keyless trial (no API key, 10 evaluations per day per network)::
+
+        from ramen_ai import RamenClient
+
+        handler = RamenSafetyCallbackHandler(
+            client=RamenClient.trial(),
+            bundle_ids=["ramen__shield_core_it"],
+        )
     """
 
     # Tell LangChain not to suppress exceptions raised in this handler.
@@ -108,7 +124,8 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
     def __init__(
         self,
         *,
-        api_key: str,
+        api_key: str | None = None,
+        client: RamenClient | RamenTrialClient | None = None,
         bundle_ids: list[str] | None = None,
         policy_ids: list[str] | None = None,
         provider_key: str | None = None,
@@ -126,13 +143,33 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
                 "'bundle_ids' or 'policy_ids'."
             )
 
-        client_kwargs: dict[str, Any] = {"api_key": api_key, "timeout": timeout}
-        if base_url:
-            client_kwargs["base_url"] = base_url
-
-        self._client = RamenClient(**client_kwargs)
+        if client is not None and api_key:
+            raise ValueError("Pass either 'api_key' or 'client', not both.")
+        if client is None and not api_key:
+            raise ValueError(
+                "RamenSafetyCallbackHandler requires 'api_key' or a 'client'. "
+                "For the keyless trial pass client=RamenClient.trial()."
+            )
         self._bundle_ids = list(bundle_ids) if bundle_ids else []
         self._policy_ids = list(policy_ids) if policy_ids else []
+        if isinstance(client, RamenTrialClient):
+            if len(self._bundle_ids) != 1 or self._policy_ids:
+                raise ValueError(
+                    "The keyless trial evaluates exactly one entry in 'bundle_ids' "
+                    "and accepts no 'policy_ids'."
+                )
+            if provider_key or provider_name:
+                raise ValueError(
+                    "The keyless trial uses managed inference; "
+                    "'provider_key' and 'provider_name' are not accepted."
+                )
+        self._owns_client = client is None
+        if client is None:
+            client_kwargs: dict[str, Any] = {"api_key": api_key, "timeout": timeout}
+            if base_url:
+                client_kwargs["base_url"] = base_url
+            client = RamenClient(**client_kwargs)
+        self._client = client
         self._provider_key = provider_key
         self._provider_name = provider_name
         self._require_receipt_verified = require_receipt_verified
@@ -192,18 +229,24 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
         )
 
         try:
-            result = self._client.evaluate_compliance(
-                input_text=payload_json,
-                bundle_ids=self._bundle_ids or None,
-                policy_ids=self._policy_ids or None,
-                context={
-                    **self._context,
-                    "tool_name": tool_name,
-                    "run_id": str(run_id),
-                },
-                provider_key=self._provider_key,
-                provider_name=self._provider_name,
-            )
+            if isinstance(self._client, RamenTrialClient):
+                # The trial accepts only the input and one bundle: no context.
+                result = self._client.try_evaluate(
+                    payload_json, bundle_id=self._bundle_ids[0]
+                )
+            else:
+                result = self._client.evaluate_compliance(
+                    input_text=payload_json,
+                    bundle_ids=self._bundle_ids or None,
+                    policy_ids=self._policy_ids or None,
+                    context={
+                        **self._context,
+                        "tool_name": tool_name,
+                        "run_id": str(run_id),
+                    },
+                    provider_key=self._provider_key,
+                    provider_name=self._provider_name,
+                )
         except Exception as exc:
             # Fail-closed: infrastructure failures are treated as blocks.
             logger.error(
@@ -272,8 +315,9 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
     # ------------------------------------------------------------------ #
 
     def close(self) -> None:
-        """Close the underlying HTTP connection pool."""
-        self._client.close()
+        """Close the HTTP connection pool, unless the client was passed in."""
+        if self._owns_client:
+            self._client.close()
 
     def __enter__(self) -> RamenSafetyCallbackHandler:
         return self

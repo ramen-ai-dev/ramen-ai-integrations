@@ -15,6 +15,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import agentrust_trace
+from ramen_ai import is_trial_receipt_id
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from ._receipt_verify import verify_v5_receipt
@@ -56,6 +57,11 @@ def build_trace_record(
     conformance vectors and tests; production callers must not pass it.
     """
     _validate_receipt(receipt)
+    if is_trial_receipt_id(receipt.get("id")):
+        raise ValueError(
+            "Public trial receipts are ephemeral and have no ledger entry; "
+            "TRACE records require a receipt from an authenticated evaluation."
+        )
     valid, reason = verify_v5_receipt(receipt, original_input, extra_keys=extra_keys)
     if not valid:
         raise ValueError(f"V5 receipt verification failed: {reason}")

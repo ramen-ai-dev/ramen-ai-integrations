@@ -6,6 +6,8 @@
  *
  * Public surface:
  *   - RamenClient     — HTTP client for POST /api/v1/paas/evaluate
+ *   - RamenClient.trial() / RamenTrialClient / tryEvaluate — public keyless
+ *                       trial (POST /api/v1/paas/try), no API key
  *   - verifyReceipt   — V5 Ed25519 receipt verification (Web Crypto)
  *   - signedVerdictProblem — strict signed ALLOW/BLOCK verification
  *   - client.memory / client.bundles / client.receipts — Memory Mesh, bundle catalogue, receipt ledger
@@ -20,6 +22,9 @@ export type {
   RamenClientOptions,
   EvaluateOptions,
 } from "./client.js";
+
+export { RamenTrialClient, tryEvaluate, parseTrialQuota } from "./trial.js";
+export type { RamenTrialClientOptions, TryEvaluateOptions } from "./trial.js";
 
 export {
   GovernanceDeniedException,
@@ -46,11 +51,12 @@ export {
   verifyReceipt,
   verifyAllowReceiptSignature,
   signedVerdictProblem,
+  isTrialReceiptId,
   sha256Hex,
   AUDIT_PUBLIC_KEYS,
 } from "./verifier.js";
 export type { AllowReceiptCheck, SignedVerdictBinding } from "./verifier.js";
-export { RamenApiError, ReceiptVerificationError } from "./errors.js";
+export { RamenApiError, ReceiptVerificationError, RamenTrialError, TrialLimitError } from "./errors.js";
 export { BundlesApi, ReceiptsApi, RECEIPTS_MAX_LIMIT } from "./resources.js";
 export type {
   BundleSummary,
@@ -109,6 +115,9 @@ export {
   WIRE_DUAL_CONTROL_POLICY_ID,
   ROBOTICS_PHYSICAL_SAFETY_POLICY_ID,
   FORGE_DEFAULT_BASE_URL,
+  TRIAL_PATH,
+  TRIAL_MAX_BODY_BYTES,
+  TRIAL_BUNDLE_IDS,
 } from "./constants.js";
 
 export type {
@@ -118,4 +127,7 @@ export type {
   EvaluationResponse,
   VerificationResult,
   ComplianceVerdict,
+  TrialQuota,
+  TrialScope,
+  TrialVerdict,
 } from "./types.js";

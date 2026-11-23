@@ -5,6 +5,8 @@
  * Toolkit (TypeScript SDK). Public surface:
  *
  *   - RamenClient            — re-exported from @ramen-ai/node-core
+ *   - RamenClient.trial() / RamenTrialClient — keyless public trial client,
+ *                              re-exported from @ramen-ai/node-core
  *   - verifyReceipt          — re-exported from @ramen-ai/node-core (V5 Ed25519)
  *   - RamenFirewallBackend   — AGT ExternalPolicyBackend implementation
  *   - GovernanceDenied       — error thrown by governAction() on a block
@@ -12,6 +14,9 @@
  */
 export {
   RamenClient,
+  RamenTrialClient,
+  TrialLimitError,
+  RamenTrialError,
   verifyReceipt,
   sha256Hex,
   AUDIT_PUBLIC_KEYS,
@@ -25,6 +30,10 @@ export type {
   EvaluationResponse,
   VerificationResult,
   ComplianceVerdict,
+  RamenTrialClientOptions,
+  TrialQuota,
+  TrialScope,
+  TrialVerdict,
 } from "@ramen-ai/node-core";
 export {
   RamenFirewallBackend,

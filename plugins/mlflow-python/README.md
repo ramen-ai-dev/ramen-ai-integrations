@@ -79,10 +79,13 @@ it pre-execution, issuing a verified Ed25519 receipt.
 
 ## API Key
 
-To use this integration, you must mint an API Key. We offer a **Free Starter
-Tier** (1,000 evaluations/month, BYOK) which includes full access to our Core
-IT Security bundle. Mint your key at:
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered
+preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
+Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
+**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+Serving a registered model needs a key. For local experiments without an
+account, see [Keyless trial](#keyless-trial).
 
 ---
 
@@ -110,7 +113,7 @@ pip install -e "plugins/mlflow-python[dev]"   # with test dependencies
 
 ```bash
 export RAMEN_API_KEY=ramen_ak_...   # required in the serving environment
-export OPENAI_API_KEY=sk-...        # required on Starter/Professional (BYOK)
+export OPENAI_API_KEY=sk-...        # required on the Free tier (BYOK)
 ```
 
 **The API key is never serialised into the model artifact.** It is read from the
@@ -121,17 +124,39 @@ appear in the instance state.
 
 ### BYOK (Bring Your Own Key)
 
-The Starter and Professional tiers require your own LLM provider key (OpenAI,
-Anthropic, etc.). `RamenGovernedModel` reads it from `OPENAI_API_KEY` and
-forwards it as the `X-Provider-Key` header on every evaluation request.
-Without it the API returns `402 Payment Required` on these tiers.
+The Free tier requires your own LLM provider key (OpenAI, Anthropic, etc.).
+`RamenGovernedModel` reads it from `OPENAI_API_KEY` and forwards it as the
+`X-Provider-Key` header on every evaluation request. Without it the API returns
+`402 Payment Required` on the Free tier.
 
 Set `provider_name` on the constructor to route to a non-default provider
 (forwarded as `X-Provider`; accepted values: `"openai"` (default),
 `"anthropic"`, `"google"`, `"synthetic"`, `"hyperbolic"`).
 
-Enterprise tiers use platform-managed keys — the serving environment does not
-need `OPENAI_API_KEY` set at all.
+Professional and Enterprise use managed inference — the serving environment
+does not need `OPENAI_API_KEY` set at all.
+
+### Keyless trial
+
+For a notebook or local experiment, pass the trial client from `ramen-ai-core`:
+
+```python
+from ramen_ai import RamenClient
+from ramen_mlflow import RamenGovernedModel
+
+governed = RamenGovernedModel(
+    bundle_ids=["ramen__eu_ai_act_baseline"],
+    inner_model=trained_model,
+    client=RamenClient.trial(),
+)
+```
+
+The trial evaluates exactly one bundle per call and allows 10 requests per day
+per network, so `policy_ids`, `provider_name` and `fail_closed=False` are
+rejected, and a feature payload over 2,048 bytes is blocked. The trial client is
+never serialised into the model artifact. A reloaded or served model reads
+`RAMEN_API_KEY` from its environment and fails closed without it. A paid
+`RamenClient` is not accepted here, because it would hold a secret.
 
 ---
 
@@ -236,6 +261,7 @@ mlflow.pyfunc.log_model(
 | `base_url` | `str` | Override the API base URL. Default `https://api.ramenai.dev`. |
 | `timeout` | `float` | HTTP timeout in seconds. Default `30.0`. |
 | `fail_closed` | `bool` | Treat firewall errors as a BLOCK. Default `True`. |
+| `client` | `RamenTrialClient` | The keyless trial client from `RamenClient.trial()`. Never serialised into the artifact. |
 
 ### Supported input types
 

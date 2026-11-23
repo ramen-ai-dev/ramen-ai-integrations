@@ -70,7 +70,7 @@ This integration emits **TRACE Level 0** records only:
 ## Requirements
 
 - Python 3.11 or newer
-- `ramen-ai-core >= 0.2.0`
+- `ramen-ai-core >= 0.3.5`
 - `agentrust-trace == 0.5.1`
 - `agentrust-trace-tests == 0.4.1` for conformance checks
 
@@ -117,7 +117,17 @@ decision = adapter.evaluate({
 if not decision.allowed:
     raise RuntimeError(decision.deny_message)
 ```
-
+### Keyless trial
+Pass the trial client from `ramen-ai-core` instead of an API key to evaluate without an account:
+```python
+from ramen_ai import RamenClient
+from ramen_cmcp import RamenCmcpAdapter
+adapter = RamenCmcpAdapter(
+    client=RamenClient.trial(),
+    bundle_ids=["ramen__shield_core_it"],
+)
+```
+The trial evaluates exactly one bundle per call and allows 10 requests per day per network (30 per ASN, 150 overall), reset at 00:00 UTC. It accepts no `policy_ids`, `provider_key` or `provider_name`, sends no `_cmcp` context, and ignores `RAMEN_API_KEY` and `OPENAI_API_KEY`. The request body is limited to 2,048 bytes. A quota or size error raises, and the gateway must treat a raised error as a deny. Trial receipts have `trial_<uuid>` ids and no ledger entry, so `build_trace_record` refuses them. Create an API key for production use.
 ## TRACE export
 
 The V5 receipt contract does not identify the model, classify the data, hash the policy artifact, or describe the adapter build. Those claims must be supplied by the caller rather than inferred from the evaluated input.

@@ -16,7 +16,7 @@ Run it (3 steps):
   1.  cd plugins/pydantic-ai
   2.  pip install -e ".[dev]"
       export RAMEN_API_KEY=ramen_ak_...
-      export OPENAI_API_KEY=sk-...          # BYOK: required on Starter/Pro tiers
+      export OPENAI_API_KEY=sk-...          # BYOK: required on the Free tier
   3.  python examples/test_agent.py
 
 To activate the red team scenario, follow the swap instructions near the bottom.
@@ -37,8 +37,8 @@ if not _api_key:
 if not _openai_key:
     print(
         "Warning: OPENAI_API_KEY not set.\n"
-        "  Starter/Professional tiers require a provider key (BYOK).\n"
-        "  If you are on an Enterprise tier, this warning can be ignored."
+        "  The Free tier requires a provider key (BYOK).\n"
+        "  On Professional or Enterprise, this warning can be ignored."
     )
 
 from pydantic_ai import Agent, RunContext
@@ -50,7 +50,7 @@ from ramen_pydantic import RamenSafetyException, ramen_firewall
 firewall = ramen_firewall(
     api_key=_api_key,
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on Starter/Professional tiers. Omit on Enterprise.
+    # BYOK: required on the Free tier. Omit on Professional or Enterprise.
     provider_key=_openai_key,
 )
 

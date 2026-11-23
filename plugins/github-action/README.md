@@ -72,7 +72,8 @@ intercepting tool calls inside Microsoft AGT agents, LangChain pipelines, and
 PydanticAI workflows at runtime, with Ed25519-signed audit receipts on every
 decision.
 
-**Get a Free Starter API Key (1,000 evaluations/month, BYOK) at
+**Get a Free-tier API key (1,000 custom-tool evaluations per month, unmetered
+preset evaluations, BYOK) at
 [https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
 ---
@@ -166,10 +167,10 @@ the `action.yml` default resolving at runtime.
 
 ## Bring Your Own Key (BYOK)
 
-The Starter and Professional tiers require your own LLM provider key. The
-Action forwards it together with `provider_name` so ramen-ai routes the request
-to the correct provider. Without a provider key, evaluations return
-`402 Payment Required` on these tiers.
+The Free tier requires your own LLM provider key. The Action forwards it
+together with `provider_name` so ramen ai routes the request to the correct
+provider. Without a provider key, evaluations return `402 Payment Required` on
+the Free tier.
 
 ### 1. Add your secrets to GitHub
 
@@ -196,8 +197,8 @@ to the correct provider. Without a provider key, evaluations return
 Accepted provider names include `openai`, `anthropic`, and `google`. Store the
 matching key in a GitHub secret and never inline it in workflow YAML.
 
-**Enterprise tier:** omit both `provider_key` and `provider_name`; ramen-ai uses
-platform-managed inference.
+**Professional and Enterprise:** omit both `provider_key` and `provider_name`;
+ramen ai uses managed inference.
 
 ---
 
@@ -205,11 +206,11 @@ platform-managed inference.
 
 | Input | Required | Default | Description |
 |---|---|---|---|
-| `ramen_api_key` | **yes** | — | ramen-ai PaaS API key. Always via a secret, never inline. |
+| `ramen_api_key` | **yes** | — | ramen ai PaaS API key. Always via a secret, never inline. The keyless public trial does not apply to this action. |
 | `github_token` | **yes** | — | Pass `${{ secrets.GITHUB_TOKEN }}` explicitly. The job must also declare `permissions: contents: read` and `pull-requests: write` at **job level**. |
 | `bundle_ids` | one of | `""` | Comma-separated bundle slugs (e.g. `ramen__shield_core_it`). |
 | `policy_ids` | one of | `""` | Explicit policy UUIDs for raw policy testing. |
-| `provider_key` | Starter/Pro | `""` | BYOK LLM provider key, forwarded request-scoped. |
+| `provider_key` | Free tier | `""` | BYOK LLM provider key, forwarded request-scoped. |
 | `provider_name` | with BYOK | `""` | Provider identity paired with `provider_key` (`openai`, `anthropic`, or `google`). |
 | `base_url` | no | `""` | Override the ramen-ai API base URL. |
 | `file_extensions` | no | `.md,.txt,.py` | Comma-separated extensions whose added text is scanned. |

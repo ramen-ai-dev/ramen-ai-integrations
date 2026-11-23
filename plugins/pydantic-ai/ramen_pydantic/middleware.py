@@ -56,7 +56,7 @@ from typing import Any
 
 from pydantic_ai import RunContext
 
-from ramen_ai import RamenClient
+from ramen_ai import RamenClient, RamenTrialClient
 
 from .exceptions import RamenSafetyException
 
@@ -65,7 +65,8 @@ logger = logging.getLogger(__name__)
 
 def ramen_firewall(
     *,
-    api_key: str,
+    api_key: str | None = None,
+    client: RamenClient | RamenTrialClient | None = None,
     bundle_ids: list[str] | None = None,
     policy_ids: list[str] | None = None,
     provider_key: str | None = None,
@@ -87,14 +88,22 @@ def ramen_firewall(
     ----------
     api_key:
         ramen-ai bearer token (``ramen_ak_...``).  Load from the environment.
+        Pass this or *client*, not both.
+    client:
+        An existing :class:`ramen_ai.RamenClient`, or the keyless trial client
+        from ``RamenClient.trial()``.  A trial client evaluates exactly one
+        bundle per call, accepts no *policy_ids*, *provider_key* or
+        *provider_name*, and sends no *context*.  *base_url* and *timeout* then
+        belong to that client.
     bundle_ids:
-        Pre-built bundle slugs (e.g. ``["ramen__shield_core_it"]``).
+        Pre-built bundle slugs (e.g. ``["ramen__shield_core_it"]``).  The trial
+        takes exactly one.
     policy_ids:
         Explicit policy UUIDs.  At least one of *bundle_ids* or *policy_ids*
         must be non-empty.
     provider_key:
         BYOK — your LLM provider API key (OpenAI, Anthropic, etc.).  Required
-        on Starter / Professional tiers; forwarded as ``X-Provider-Key``.
+        on the Free tier; forwarded as ``X-Provider-Key``.
     base_url:
         Override the ramen-ai API base URL (for staging / local testing).
     timeout:
@@ -135,13 +144,31 @@ def ramen_firewall(
             "ramen_firewall() requires at least one of 'bundle_ids' or 'policy_ids'."
         )
 
-    client_kwargs: dict[str, Any] = {"api_key": api_key, "timeout": timeout}
-    if base_url:
-        client_kwargs["base_url"] = base_url
-
-    client = RamenClient(**client_kwargs)
+    if client is not None and api_key:
+        raise ValueError("Pass either 'api_key' or 'client', not both.")
+    if client is None and not api_key:
+        raise ValueError(
+            "ramen_firewall() requires 'api_key' or a 'client'. "
+            "For the keyless trial pass client=RamenClient.trial()."
+        )
     _bundle_ids = list(bundle_ids) if bundle_ids else []
     _policy_ids = list(policy_ids) if policy_ids else []
+    if isinstance(client, RamenTrialClient):
+        if len(_bundle_ids) != 1 or _policy_ids:
+            raise ValueError(
+                "The keyless trial evaluates exactly one entry in 'bundle_ids' "
+                "and accepts no 'policy_ids'."
+            )
+        if provider_key or provider_name:
+            raise ValueError(
+                "The keyless trial uses managed inference; "
+                "'provider_key' and 'provider_name' are not accepted."
+            )
+    if client is None:
+        client_kwargs: dict[str, Any] = {"api_key": api_key, "timeout": timeout}
+        if base_url:
+            client_kwargs["base_url"] = base_url
+        client = RamenClient(**client_kwargs)
     _context: dict[str, str] = dict(context) if context else {}
     _provider_key: str | None = provider_key
     _provider_name: str | None = provider_name
@@ -160,19 +187,25 @@ def ramen_firewall(
         )
 
         try:
-            result = await asyncio.to_thread(
-                client.evaluate_compliance,
-                payload_json,
-                bundle_ids=_bundle_ids or None,
-                policy_ids=_policy_ids or None,
-                context={
-                    **_context,
-                    "tool_name": tool_name,
-                    **({"run_id": str(ctx.run_id)} if ctx.run_id else {}),
-                },
-                provider_key=_provider_key,
-                provider_name=_provider_name,
-            )
+            if isinstance(client, RamenTrialClient):
+                # The trial accepts only the input and one bundle: no context.
+                result = await asyncio.to_thread(
+                    client.try_evaluate, payload_json, bundle_id=_bundle_ids[0]
+                )
+            else:
+                result = await asyncio.to_thread(
+                    client.evaluate_compliance,
+                    payload_json,
+                    bundle_ids=_bundle_ids or None,
+                    policy_ids=_policy_ids or None,
+                    context={
+                        **_context,
+                        "tool_name": tool_name,
+                        **({"run_id": str(ctx.run_id)} if ctx.run_id else {}),
+                    },
+                    provider_key=_provider_key,
+                    provider_name=_provider_name,
+                )
         except Exception as exc:
             # Fail-closed: any infrastructure failure is treated as a BLOCK.
             logger.error(

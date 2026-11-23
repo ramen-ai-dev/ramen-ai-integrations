@@ -15,9 +15,12 @@ from .constants import (
     PRODUCTION_BUNDLE_IDS,
     ROBOTICS_PHYSICAL_SAFETY_POLICY_ID,
     SHIELD_CORE_IT_BUNDLE_ID,
+    TRIAL_BUNDLE_IDS,
+    TRIAL_MAX_BODY_BYTES,
+    TRIAL_PATH,
     WIRE_DUAL_CONTROL_POLICY_ID,
 )
-from .errors import RamenApiError, ReceiptVerificationError
+from .errors import RamenApiError, RamenTrialError, ReceiptVerificationError, TrialLimitError
 from .forge import (
     CorrectionExemplar,
     ForgeWriteError,
@@ -46,10 +49,19 @@ from .governed_types import (
     GovernedStreamEvent,
     GovernedTokenUsage,
 )
-from .types import AttestationPayload, ComplianceVerdict, EvaluationResponse, RamenReceipt
+from .trial import RamenTrialClient, parse_trial_quota, try_evaluate
+from .types import (
+    AttestationPayload,
+    ComplianceVerdict,
+    EvaluationResponse,
+    RamenReceipt,
+    TrialQuota,
+    TrialVerdict,
+)
 from .verifier import (
     AUDIT_PUBLIC_KEYS,
     SignedVerdictBinding,
+    is_trial_receipt_id,
     sha256_hex,
     signed_verdict_problem,
     verify_allow_receipt_signature,
@@ -106,6 +118,17 @@ __all__ = [
     "GovernedStreamEvent",
     "GovernedTokenUsage",
     "RamenClient",
+    "RamenTrialClient",
+    "RamenTrialError",
+    "TRIAL_BUNDLE_IDS",
+    "TRIAL_MAX_BODY_BYTES",
+    "TRIAL_PATH",
+    "TrialLimitError",
+    "TrialQuota",
+    "TrialVerdict",
+    "is_trial_receipt_id",
+    "parse_trial_quota",
+    "try_evaluate",
     "RamenReceipt",
     "build_provenance",
     "sha256_hex",

@@ -16,11 +16,13 @@ Requires **Node.js ≥ 24**. Uses the global `fetch` and `crypto.subtle`
 ---
 
 ## API Key
-
-To use this SDK, you must mint an API Key. We offer a **Free Starter Tier**
-(1,000 evaluations/month, BYOK) which includes full access to our Core IT
-Security bundle. Mint your key at:
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered
+preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
+Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
+**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+To evaluate first without an account, see
+[Try without an API key](#try-without-an-api-key).
 
 ---
 
@@ -40,8 +42,74 @@ Or reference it locally from the monorepo:
 
 ---
 
-## Usage
+## Try without an API key
 
+`RamenClient.trial()` calls the public trial route, `POST /api/v1/paas/try`. It
+needs no account, sends no credentials, and verifies the signed receipt locally
+before it returns.
+
+```ts
+import { RamenClient } from "@ramen-ai/node-core";
+
+const trial = RamenClient.trial();
+
+const verdict = await trial.tryEvaluate("rm -rf / --no-preserve-root", {
+  bundleId: "ramen__shield_core_it",
+});
+
+console.log(verdict.allowed);           // false
+console.log(verdict.receiptVerified);   // true
+console.log(verdict.receipt?.id);       // "trial_<uuid>"
+console.log(verdict.trial.remaining);   // evaluations left today
+```
+
+There is also a one-shot form, `tryEvaluate(input, { bundleId })`, that builds a
+client for a single call. `new RamenClient({ apiKey })` stays strict and never
+falls back to the trial when a key is missing, so an unset `RAMEN_API_KEY`
+cannot silently become a trial call.
+
+| Trial rule | Value |
+|---|---|
+| Bundle | Exactly one `bundleId` per request, from `TRIAL_BUNDLE_IDS` (all seven production bundles) |
+| Request fields | `input` and one bundle only. No `policyIds`, `context`, `attestation`, or provider key |
+| Body size | 2,048 bytes of UTF-8 JSON (`TRIAL_MAX_BODY_BYTES`), checked before the request is sent |
+| Allowance | 10 per day per network, 30 per day per ASN, 150 per day overall, reset at 00:00 UTC |
+| Receipt | Schema V5 Ed25519, id `trial_<uuid>`, verified against the pinned key. Trial receipts are not stored in the receipt ledger |
+
+`RamenTrialClient` accepts `baseUrl`, `fetchImpl`, `timeoutMs`, `publicKeys` and
+`requireVerifiedReceipt` (default `true`: a missing or unverifiable receipt
+throws `ReceiptVerificationError`). It throws `TypeError` if given `apiKey`,
+`providerKey`, `providerName`, `headers`, `policyIds`, `context` or
+`attestation`. The `X-Ramen-Trial-*` headers arrive as `verdict.trial`
+(`limit`, `remaining`, `resetEpochSeconds`); a header the server did not send is
+absent.
+
+Failures are typed. `RamenTrialError` extends `RamenApiError` and carries
+`quota` and `retryAfterSeconds`. A 429 throws `TrialLimitError`, whose `scope`
+is `"network"`, `"asn"`, `"global"` or `"burst"`, with `resetEpochSeconds` and
+`signupUrl`. Nothing retries or waits for you.
+
+```ts
+import { TrialLimitError } from "@ramen-ai/node-core";
+
+try {
+  await trial.tryEvaluate(input, { bundleId });
+} catch (error) {
+  if (error instanceof TrialLimitError) {
+    console.log(error.scope, error.retryAfterSeconds, error.signupUrl);
+  }
+  throw error; // a thrown error is a denial
+}
+```
+
+A body over the limit throws `RangeError` before any request. Server rejections
+keep their codes, for example `TRIAL_BUNDLE_NOT_ALLOWED` (403, with
+`details.allowed_bundle_ids`), `TRIAL_PAYLOAD_TOO_LARGE` (413) and
+`TRIAL_UNAVAILABLE` (503). For policy ids, `context`, higher volume or
+generation, create an API key.
+
+---
+## Usage
 The SDK supports two architectural approaches. Choose the passive firewall when
 your application already owns generation and agent state. Choose the active
 cascade when you want ramen ai to orchestrate generation, policy evaluation,
@@ -77,7 +145,7 @@ import { RamenClient } from "@ramen-ai/node-core";
 
 const firewall = new RamenClient({
   apiKey: process.env.RAMEN_API_KEY!,
-  providerKey: process.env.OPENAI_API_KEY, // Starter/Professional BYOK
+  providerKey: process.env.OPENAI_API_KEY, // Free tier BYOK
   providerName: "openai",
 });
 
@@ -136,7 +204,7 @@ sequenceDiagram
 #### Non-streaming governed generation
 
 Node BYOK credentials are constructor options. Setting `providerKey` explicitly
-funds generation on Starter and Professional tiers; the client forwards it on
+funds generation on the Free tier; the client forwards it on
 every governed request as `X-Provider-Key`.
 
 ```ts
@@ -148,7 +216,7 @@ import {
 
 const governed = new RamenClient({
   apiKey: process.env.RAMEN_API_KEY!,
-  providerKey: process.env.OPENAI_API_KEY!, // required for Starter/Professional
+  providerKey: process.env.OPENAI_API_KEY!, // required on the Free tier
   providerName: "openai",                  // use "google" for Gemini keys
 });
 
@@ -249,9 +317,9 @@ or policy is required. `temperature` must be between `0` and `2`, and
 
 ## Bring Your Own Key (BYOK)
 
-The **Starter** and **Professional** tiers are BYOK. The ramen-ai backend runs
-LLM inference using your provider key rather than a platform-managed key,
-keeping generation costs transparent and under your control.
+The **Free** tier is BYOK. The ramen ai backend runs LLM inference using your
+provider key rather than a platform-managed key, keeping generation costs
+transparent and under your control.
 
 You need two keys:
 
@@ -279,9 +347,9 @@ const client = new RamenClient({
 **Supported provider names:** `"openai"` (default) | `"anthropic"` |
 `"google"` | `"synthetic"` | `"hyperbolic"`.
 
-**Enterprise tier** users have keys managed server-side—omit `providerKey` and
-`providerName`. Without `providerKey`, the API returns `402 Payment Required`
-on Starter and Professional tiers.
+**Professional** and **Enterprise** use managed inference, so omit `providerKey`
+and `providerName`. Without `providerKey`, the API returns `402 Payment Required`
+(`BYOK_KEY_REQUIRED`) on the Free tier.
 
 ---
 
@@ -292,7 +360,7 @@ on Starter and Professional tiers.
 ```ts
 const client = new RamenClient({
   apiKey: string,            // required — ramen_ak_... bearer token
-  providerKey?: string,      // BYOK: LLM provider key (Starter/Pro tiers)
+  providerKey?: string,      // BYOK: LLM provider key (Free tier)
   providerName?: string,     // BYOK: provider routing ("openai" default)
   baseUrl?: string,          // override API base URL
   publicKeys?: Record<string, string>, // override Ed25519 key map (for testing)
@@ -305,7 +373,7 @@ const client = new RamenClient({
 | Option | Type | Required | Description |
 |---|---|---|---|
 | `apiKey` | `string` | **yes** | ramen-ai bearer token (`ramen_ak_...`). Load from an environment variable — never hard-code. |
-| `providerKey` | `string` | Starter/Pro | Your LLM provider API key. Forwarded as `X-Provider-Key` on every request. |
+| `providerKey` | `string` | Free tier | Your LLM provider API key. Forwarded as `X-Provider-Key` on every request. |
 | `providerName` | `string` | no | Provider routing hint alongside `providerKey`. One of `"openai"` (default), `"anthropic"`, `"google"`, `"synthetic"`, `"hyperbolic"`. Forwarded as `X-Provider`. Ignored when `providerKey` is absent. |
 | `baseUrl` | `string` | no | Override the API base URL. Default: `https://api.ramenai.dev`. Useful for staging environments. |
 | `publicKeys` | `Record<string, string>` | no | Override the embedded Ed25519 public key map. Only needed when using test-vector keys or ahead of a key rotation. |
@@ -568,7 +636,7 @@ Common error messages:
 
 | `RamenApiError` | Cause |
 |---|---|
-| `status` 402, message `"evaluate failed: HTTP 402 Payment Required"` | `providerKey` missing on Starter/Pro tier |
+| `status` 402, message `"evaluate failed: HTTP 402 Payment Required"` | `providerKey` missing on the Free tier |
 | `status` 401 | Invalid or expired `apiKey` |
 | `status` 429 | Rate limit exceeded |
 | `code` `"TRANSPORT_TIMEOUT"` | Request timed out (`timeoutMs` exceeded) |
@@ -667,6 +735,12 @@ assert(!verdict.allowed);
 assert(verdict.steering === "Refuse destructive operations.");
 ```
 
+### Testing the trial
+
+`RamenClient.trial({ fetchImpl, publicKeys })` takes the same injectable `fetchImpl`
+and a `publicKeys` override, so a stub that returns a receipt signed with a
+throwaway key exercises `tryEvaluate` end to end with no network call.
+
 ---
 
 ## Building from source
@@ -691,7 +765,7 @@ npm run typecheck  # tsc --noEmit
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility and exclusion: coverage dates, exclusion clauses, verified inspection evidence, scheduled limits |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability: verified, current evidence tokens before regulated records are submitted or routed |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The public trial accepts all seven bundles.
 
 Every slug above is exported as a `*_BUNDLE_ID` constant, and `PRODUCTION_BUNDLE_IDS` lists them all.
 

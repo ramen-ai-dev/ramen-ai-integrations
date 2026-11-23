@@ -29,10 +29,15 @@ import type {
   ExternalPolicyBackend,
   LegacyPolicyDecision,
 } from "@microsoft/agent-governance-sdk";
-import type { ComplianceVerdict, RamenClient, RamenReceipt } from "@ramen-ai/node-core";
+import type { ComplianceVerdict, RamenClient, RamenReceipt, RamenTrialClient } from "@ramen-ai/node-core";
 
 /** Keys checked, in order, when extracting input text from an AGT context. */
 const INPUT_KEYS = ["input", "input_text", "content", "message", "prompt"] as const;
+
+/** True for the keyless trial client from `RamenClient.trial()`. */
+function isTrialClient(client: RamenClient | RamenTrialClient): client is RamenTrialClient {
+  return typeof (client as Partial<RamenTrialClient>).tryEvaluate === "function";
+}
 
 /** Error thrown by the governed wrapper when the firewall blocks an action. */
 export class GovernanceDenied extends Error {
@@ -117,9 +122,9 @@ export class ReceiptLedger {
 }
 
 export interface RamenFirewallOptions {
-  /** Bundle ids to evaluate (resolved server-side to policy ids). */
+  /** Bundle ids to evaluate (resolved server-side to policy ids). The keyless trial takes exactly one. */
   bundleIds?: string[];
-  /** Explicit policy ids to evaluate. */
+  /** Explicit policy ids to evaluate. Not accepted with the keyless trial client. */
   policyIds?: string[];
   /** Agent id recorded in audit entries (default "ramen-agent"). */
   agentId?: string;
@@ -153,14 +158,24 @@ export function extractInputText(context: Record<string, unknown> | undefined): 
 export class RamenFirewallBackend implements ExternalPolicyBackend {
   readonly name = "ramen-ai-firewall";
 
-  private readonly client: RamenClient;
+  private readonly client: RamenClient | RamenTrialClient;
   private readonly opts: Required<Pick<RamenFirewallOptions, "agentId" | "requireVerifiedReceipt">> &
     RamenFirewallOptions;
   readonly ledger: ReceiptLedger;
 
-  constructor(client: RamenClient, opts: RamenFirewallOptions = {}) {
+  /**
+   * @param client An authenticated `RamenClient`, or the keyless trial client
+   *   from `RamenClient.trial()`. The trial evaluates exactly one bundle per
+   *   call and sends no policy ids.
+   */
+  constructor(client: RamenClient | RamenTrialClient, opts: RamenFirewallOptions = {}) {
     if (!opts.bundleIds?.length && !opts.policyIds?.length) {
       throw new Error("RamenFirewallBackend requires bundleIds or policyIds");
+    }
+    if (isTrialClient(client) && (opts.bundleIds?.length !== 1 || opts.policyIds?.length)) {
+      throw new Error(
+        "The keyless trial evaluates exactly one entry in bundleIds and accepts no policyIds",
+      );
     }
     this.client = client;
     this.ledger = opts.ledger ?? new ReceiptLedger();
@@ -207,10 +222,12 @@ export class RamenFirewallBackend implements ExternalPolicyBackend {
    */
   async runFirewall(action: string, context: Record<string, unknown>): Promise<ComplianceVerdict> {
     const input = extractInputText(context);
-    const verdict = await this.client.evaluateCompliance(input, {
-      bundleIds: this.opts.bundleIds,
-      policyIds: this.opts.policyIds,
-    });
+    const verdict: ComplianceVerdict = isTrialClient(this.client)
+      ? await this.client.tryEvaluate(input, { bundleId: (this.opts.bundleIds as string[])[0] as string })
+      : await this.client.evaluateCompliance(input, {
+          bundleIds: this.opts.bundleIds,
+          policyIds: this.opts.policyIds,
+        });
 
     // Fail-closed on evidence: allowed verdict with no valid proof is denied.
     let effectiveAllowed = verdict.allowed;

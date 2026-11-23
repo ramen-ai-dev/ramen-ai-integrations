@@ -45,7 +45,7 @@ from typing import Any
 
 import mlflow.pyfunc
 
-from ramen_ai import RamenClient
+from ramen_ai import RamenClient, RamenTrialClient
 
 from .exceptions import GovernanceDeniedException
 
@@ -88,11 +88,23 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
         HTTP timeout in seconds for the evaluation call.
     fail_closed:
         Treat firewall errors as a BLOCK. Defaults to ``True``.
+    client:
+        The keyless trial client from ``RamenClient.trial()``, for local
+        experiments without an API key. It evaluates exactly one bundle, so
+        *bundle_ids* must hold one slug and *policy_ids*, *provider_name* and
+        ``fail_closed=False`` are not accepted. The client is never serialised
+        into the model artifact: a reloaded model has no trial client and reads
+        ``RAMEN_API_KEY`` from the serving environment. A paid
+        :class:`ramen_ai.RamenClient` is rejected because it would hold a
+        secret.
 
     Raises
     ------
     ValueError
-        If neither *bundle_ids* nor *policy_ids* is supplied.
+        If neither *bundle_ids* nor *policy_ids* is supplied, or the trial
+        options above are violated.
+    TypeError
+        If *client* is not a :class:`ramen_ai.RamenTrialClient`.
     """
 
     def __init__(
@@ -107,11 +119,35 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
         base_url: str = "https://api.ramenai.dev",
         timeout: float = 30.0,
         fail_closed: bool = True,
+        client: RamenTrialClient | None = None,
     ) -> None:
         if not bundle_ids and not policy_ids:
             raise ValueError(
                 "Provide at least one of 'bundle_ids' or 'policy_ids'."
             )
+        if client is not None:
+            if not isinstance(client, RamenTrialClient):
+                raise TypeError(
+                    "client must be the keyless trial client from RamenClient.trial(). "
+                    "A RamenClient holds an API key; this wrapper reads RAMEN_API_KEY "
+                    "from the serving environment instead so it never enters the "
+                    "model artifact."
+                )
+            if len(bundle_ids or []) != 1 or policy_ids:
+                raise ValueError(
+                    "The keyless trial evaluates exactly one entry in 'bundle_ids' "
+                    "and accepts no 'policy_ids'."
+                )
+            if provider_name:
+                raise ValueError(
+                    "The keyless trial uses managed inference; 'provider_name' is not accepted."
+                )
+            if not fail_closed:
+                raise ValueError(
+                    "The keyless trial must fail closed: a quota or size rejection "
+                    "would otherwise let inference run unevaluated."
+                )
+        self._trial_client = client
         self.bundle_ids = bundle_ids
         self.policy_ids = policy_ids
         self.feature_names = feature_names
@@ -123,6 +159,12 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
 
         # May be None when the model is loaded from artifacts at serve time.
         self._inner_model = inner_model
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Serialise without the trial client, which never belongs in an artifact."""
+        state = self.__dict__.copy()
+        state["_trial_client"] = None
+        return state
 
     # ------------------------------------------------------------------ #
     # MLflow lifecycle                                                     #
@@ -179,33 +221,38 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
 
     def _enforce(self, payload: str) -> None:
         """Call the firewall and raise on a BLOCKED verdict. Fails closed."""
-        api_key = os.environ.get("RAMEN_API_KEY", "")
-        if not api_key:
-            raise GovernanceDeniedException(
-                steering=(
-                    "RAMEN_API_KEY is not set in the serving environment; "
-                    "the governance boundary cannot be evaluated."
-                ),
-                receipt_verified=False,
-                statutory_anchors=[],
-            )
-
-        context_meta: dict[str, str] = {"integration": "mlflow"}
-        if self.model_name:
-            context_meta["model_name"] = self.model_name
-
-        try:
-            with RamenClient(
-                api_key=api_key, base_url=self.base_url, timeout=self.timeout
-            ) as client:
-                result = client.evaluate_compliance(
-                    input_text=payload,
-                    bundle_ids=self.bundle_ids,
-                    policy_ids=self.policy_ids,
-                    context=context_meta,
-                    provider_key=os.environ.get("OPENAI_API_KEY"),
-                    provider_name=self.provider_name,
+        trial = self._trial_client
+        api_key = ""
+        if trial is None:
+            api_key = os.environ.get("RAMEN_API_KEY", "")
+            if not api_key:
+                raise GovernanceDeniedException(
+                    steering=(
+                        "RAMEN_API_KEY is not set in the serving environment; "
+                        "the governance boundary cannot be evaluated."
+                    ),
+                    receipt_verified=False,
+                    statutory_anchors=[],
                 )
+        try:
+            if trial is not None:
+                # The trial accepts only the input and one bundle: no context.
+                result = trial.try_evaluate(payload, bundle_id=(self.bundle_ids or [""])[0])
+            else:
+                context_meta: dict[str, str] = {"integration": "mlflow"}
+                if self.model_name:
+                    context_meta["model_name"] = self.model_name
+                with RamenClient(
+                    api_key=api_key, base_url=self.base_url, timeout=self.timeout
+                ) as client:
+                    result = client.evaluate_compliance(
+                        input_text=payload,
+                        bundle_ids=self.bundle_ids,
+                        policy_ids=self.policy_ids,
+                        context=context_meta,
+                        provider_key=os.environ.get("OPENAI_API_KEY"),
+                        provider_name=self.provider_name,
+                    )
         except Exception as exc:
             if not self.fail_closed:
                 logger.warning(

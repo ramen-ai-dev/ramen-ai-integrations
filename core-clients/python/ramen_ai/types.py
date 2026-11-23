@@ -69,3 +69,20 @@ class ComplianceVerdict(TypedDict):
     policy_ids: list[str]
     """The resolved policy UUIDs that were actually evaluated and signed."""
     data: EvaluationResponse
+
+
+class TrialQuota(TypedDict, total=False):
+    """Daily trial allowance from the ``X-Ramen-Trial-*`` headers. A key is absent when its header was."""
+
+    limit: int
+    """``X-Ramen-Trial-Limit``: evaluations per UTC day for the caller's network."""
+    remaining: int
+    """``X-Ramen-Trial-Remaining``: evaluations left today."""
+    reset_epoch_seconds: int
+    """``X-Ramen-Trial-Reset``: epoch seconds of the next 00:00 UTC reset."""
+
+
+class TrialVerdict(ComplianceVerdict):
+    """What ``RamenTrialClient.try_evaluate`` returns: a verdict plus the remaining allowance."""
+
+    trial: TrialQuota

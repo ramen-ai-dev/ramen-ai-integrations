@@ -40,9 +40,9 @@ if not _api_key:
 if not _openai_key:
     print(
         "Warning: OPENAI_API_KEY not set.\n"
-        "  Starter/Professional tiers require a provider key (BYOK).\n"
+        "  The Free tier requires a provider key (BYOK).\n"
         "  The agent LLM will also fail without it.\n"
-        "  If you are on an Enterprise tier, the BYOK warning can be ignored."
+        "  On Professional or Enterprise, the BYOK warning can be ignored."
     )
 
 # ---------------------------------------------------------------------------
@@ -104,8 +104,8 @@ agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 handler = RamenSafetyCallbackHandler(
     api_key=_api_key,
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on Starter/Professional tiers.
-    # Remove both provider fields on Enterprise (platform-managed keys).
+    # BYOK: required on the Free tier.
+    # Remove both provider fields on Professional or Enterprise (managed inference).
     provider_key=_openai_key,
     provider_name="openai" if _openai_key else None,
 )

@@ -26,6 +26,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, TypedDict
 
@@ -70,6 +71,16 @@ def _decode_base64url(value: str) -> bytes:
     padding = (4 - len(standard) % 4) % 4
     standard += "=" * padding
     return base64.b64decode(standard)
+
+
+_TRIAL_RECEIPT_ID = re.compile(
+    r"trial_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
+)
+
+
+def is_trial_receipt_id(receipt_id: Any) -> bool:
+    """Return True when *receipt_id* has the ``trial_<uuid>`` shape of a public trial receipt."""
+    return isinstance(receipt_id, str) and _TRIAL_RECEIPT_ID.fullmatch(receipt_id) is not None
 
 
 def sha256_hex(text: str) -> str:

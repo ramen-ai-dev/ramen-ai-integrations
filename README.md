@@ -85,18 +85,41 @@ it pre-execution, issuing a verified Ed25519 receipt.
 ---
 
 ## Getting Started
-
-To use these integrations, you must mint an API Key.
-
-We offer a **Free Starter Tier** (1,000 evaluations/month, BYOK) which includes
-full access to our Core IT Security bundle. Mint your key at:
+### Try it without an API key
+The public trial evaluates one bundle per request, with no account and no key.
+Each response carries a Schema V5 Ed25519 receipt (`trial_<uuid>`) that the
+SDK verifies locally.
+```ts
+import { RamenClient } from "@ramen-ai/node-core";
+const verdict = await RamenClient.trial().tryEvaluate("rm -rf / --no-preserve-root", {
+  bundleId: "ramen__shield_core_it",
+});
+console.log(verdict.allowed, verdict.receiptVerified, verdict.trial.remaining);
+```
+```python
+from ramen_ai import RamenClient
+with RamenClient.trial() as trial:
+    verdict = trial.try_evaluate("rm -rf / --no-preserve-root", bundle_id="ramen__shield_core_it")
+print(verdict["allowed"], verdict["receipt_verified"], verdict["trial"]["remaining"])
+```
+The trial allows 10 requests per day per network (30 per ASN, 150 overall), resets
+at 00:00 UTC, accepts one of the seven bundles below, and limits the body to
+2,048 bytes. It takes no `policy_ids`, `context` or provider key. `RamenClient`
+with an API key never falls back to the trial. The `langchain-python`,
+`pydantic-ai`, `agt-typescript` and `cmcp-python` plugins accept
+`RamenClient.trial()` in place of an API key, and `mlflow-python` accepts it for
+local experiments. `github-action` and the example applications need an API key.
+### Authenticated evaluation
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered
+preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
+Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
+**Enterprise** adds the high-consequence vertical bundles. Mint your key at:
 
 ### [https://ramenai.dev/pricing](https://ramenai.dev/pricing)
 
 ### BYOK — Bring Your Own Key
 
-The Starter and Professional tiers use your own LLM provider key for inference.
-You need two keys:
+The Free tier uses your own LLM provider key for inference. You need two keys:
 
 | Key | Purpose | Where to get it |
 |---|---|---|
@@ -108,7 +131,7 @@ export RAMEN_API_KEY=ramen_ak_...
 export OPENAI_API_KEY=sk-...        # or ANTHROPIC_API_KEY, etc.
 ```
 
-**Enterprise tier** users have keys managed server-side — omit `providerKey`
+**Professional** and **Enterprise** use managed inference — omit `providerKey`
 entirely.
 
 ---
@@ -122,8 +145,8 @@ queue, or gateway not covered by the plugins below.
 
 | Package | Language | Path | Description |
 |---|---|---|---|
-| `@ramen-ai/node-core` | TypeScript / Node.js ≥ 18 | [`core-clients/node/`](core-clients/node/) | Zero-dependency HTTP client using Web Crypto. Covers `RamenClient`, BYOK, standalone `verifyReceipt`, and injectable `fetchImpl` for testing. **[→ Full SDK docs](core-clients/node/README.md)** |
-| `ramen-ai-core` | Python ≥ 3.10 | [`core-clients/python/`](core-clients/python/) | Synchronous `httpx` client with `cryptography` Ed25519 verification. Per-call BYOK, standalone `verify_receipt`, and `pytest-httpx` test patterns. **[→ Full SDK docs](core-clients/python/README.md)** |
+| `@ramen-ai/node-core` | TypeScript / Node.js ≥ 24 | [`core-clients/node/`](core-clients/node/) | Zero-dependency HTTP client using Web Crypto. Covers `RamenClient`, the keyless `RamenClient.trial()`, BYOK, standalone `verifyReceipt`, and injectable `fetchImpl` for testing. **[→ Full SDK docs](core-clients/node/README.md)** |
+| `ramen-ai-core` | Python ≥ 3.10 | [`core-clients/python/`](core-clients/python/) | Synchronous `httpx` client with `cryptography` Ed25519 verification. The keyless `RamenClient.trial()`, per-call BYOK, standalone `verify_receipt`, and `pytest-httpx` test patterns. **[→ Full SDK docs](core-clients/python/README.md)** |
 
 ### Plugins
 
@@ -168,7 +191,7 @@ slug activates multiple coordinated policies across a threat domain. For
 **surgical, single-domain statutory auditing**, pass specific `policy_ids`
 directly to route to exactly one policy without other classifiers interfering.
 
-The Free Starter Tier includes the **Core IT Security** bundle:
+The Free tier includes the **Core IT Security** bundle:
 
 | Bundle slug | Coverage |
 |---|---|
@@ -180,7 +203,7 @@ The Free Starter Tier includes the **Core IT Security** bundle:
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility and exclusion: coverage dates, exclusion clauses, verified inspection evidence, scheduled limits |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability: verified, current evidence tokens before regulated records are submitted or routed |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The keyless trial accepts all seven bundles.
 
 Full bundle and policy reference: [https://ramenai.dev/pricing](https://ramenai.dev/pricing)
 

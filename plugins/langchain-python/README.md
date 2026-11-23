@@ -76,11 +76,13 @@ it pre-execution, issuing a verified Ed25519 receipt.
 ---
 
 ## API Key
-
-To use this integration, you must mint an API Key. We offer a **Free Starter
-Tier** (1,000 evaluations/month, BYOK) which includes full access to our Core
-IT Security bundle. Mint your key at:
+Authenticated evaluation needs an API key. The **Free** tier includes unmetered
+preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
+Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
+**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
+To try the integration first without an account, see
+[Keyless trial](#keyless-trial).
 
 ---
 
@@ -104,7 +106,7 @@ from ramen_langchain import RamenSafetyCallbackHandler, RamenSafetyException
 handler = RamenSafetyCallbackHandler(
     api_key=os.environ["RAMEN_API_KEY"],
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on Starter/Professional tiers. Omit both on Enterprise.
+    # BYOK: required on the Free tier. Omit both on Professional or Enterprise.
     provider_key=os.environ.get("OPENAI_API_KEY"),
     provider_name="openai" if os.environ.get("OPENAI_API_KEY") else None,
 )
@@ -125,11 +127,11 @@ except RamenSafetyException as exc:
 
 ### BYOK (Bring Your Own Key)
 
-The Starter and Professional tiers require your own LLM provider key (OpenAI,
-Anthropic, etc.). Pass it as `provider_key` and identify its provider with
-`provider_name`; the pair is forwarded as the `X-Provider-Key` and
-`X-Provider` headers on every evaluation request. Without a provider key,
-the API returns `402 Payment Required` on these tiers.
+The Free tier requires your own LLM provider key (OpenAI, Anthropic, etc.).
+Pass it as `provider_key` and identify its provider with `provider_name`; the
+pair is forwarded as the `X-Provider-Key` and `X-Provider` headers on every
+evaluation request. Without a provider key, the API returns
+`402 Payment Required` on the Free tier.
 
 ```bash
 export RAMEN_API_KEY=ramen_ak_...
@@ -145,8 +147,31 @@ handler = RamenSafetyCallbackHandler(
 )
 ```
 
-Enterprise tiers use platform-managed keys — omit both `provider_key` and
-`provider_name`.
+Professional and Enterprise use managed inference — omit both `provider_key`
+and `provider_name`.
+
+### Keyless trial
+
+Pass the trial client from `ramen-ai-core` instead of an API key. No account is
+needed.
+
+```python
+from ramen_ai import RamenClient
+from ramen_langchain import RamenSafetyCallbackHandler
+
+handler = RamenSafetyCallbackHandler(
+    client=RamenClient.trial(),
+    bundle_ids=["ramen__shield_core_it"],
+)
+```
+
+The trial evaluates exactly one bundle per call and allows 10 requests per day
+per network (30 per ASN, 150 overall), reset at 00:00 UTC. It sends only the
+input and the bundle, so `policy_ids`, `provider_key`, `provider_name` and
+`context` are not accepted. The request body is limited to 2,048 bytes; a larger
+tool call is blocked, not skipped. A quota or size error blocks the tool call
+the same way an unreachable firewall does, and the original `TrialLimitError`
+is attached as `__cause__`. Create an API key for production use.
 
 ---
 
@@ -185,10 +210,11 @@ unreachable firewall never becomes an open door.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `api_key` | `str` | yes | ramen-ai bearer token (`ramen_ak_...`). |
+| `api_key` | `str` | one of | ramen ai bearer token (`ramen_ak_...`). Pass this or `client`, not both. |
+| `client` | `RamenClient` or `RamenTrialClient` | one of | An existing client, or `RamenClient.trial()` for the keyless trial. A client you pass in is not closed by `close()`. |
 | `bundle_ids` | `list[str]` | one of | Bundle slugs to evaluate against. |
 | `policy_ids` | `list[str]` | one of | Explicit policy UUIDs. |
-| `provider_key` | `str` | Starter/Pro | LLM provider key forwarded as `X-Provider-Key`. |
+| `provider_key` | `str` | Free tier | LLM provider key forwarded as `X-Provider-Key`. Not accepted with the trial client. |
 | `provider_name` | `str` | with BYOK | Provider identifier (for example, `openai` or `anthropic`) forwarded as `X-Provider`. |
 | `base_url` | `str` | no | Override the API base URL. |
 | `timeout` | `float` | no | Request timeout in seconds (default `30.0`). |
@@ -236,4 +262,4 @@ example file.
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility, exclusion clauses and verified evidence |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The keyless trial accepts all seven bundles.

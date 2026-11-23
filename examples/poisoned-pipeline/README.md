@@ -2,8 +2,9 @@
 
 ## API Key
 
-To run this showcase, you must mint a ramen-ai API key. We offer a **Free
-Starter Tier** (1,000 evaluations/month, BYOK). Mint your key at:
+To run this showcase, you must mint a ramen ai API key. The **Free** tier
+includes 1,000 custom-tool evaluations per month and unmetered preset
+evaluations (BYOK). Mint your key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
 ---
@@ -104,7 +105,7 @@ OPENAI_API_KEY="sk-..."
 RAMEN_POLICY_UUID="0d5ed2af-5e98-4a8c-92c3-dea26c07bf9a"
 ```
 
-`OPENAI_API_KEY` is required for self-service BYOK accounts. Remove it when using Enterprise-managed provider credentials.
+`OPENAI_API_KEY` is required on the Free tier (BYOK). Remove it on Professional or Enterprise, which use managed inference.
 
 Run the focused checks and the live showcase:
 

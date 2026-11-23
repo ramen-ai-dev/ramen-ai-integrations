@@ -8,7 +8,7 @@
  *
  *     RAMEN_API_KEY=ramen_ak_... OPENAI_API_KEY=sk-... npm run example:live
  *
- * Omit provider variables on Enterprise to use platform-managed inference.
+ * Omit provider variables on Professional or Enterprise to use managed inference.
  * ANTHROPIC_API_KEY is also supported and RAMEN_PROVIDER can override the
  * provider identity inferred from the selected key.
  *
@@ -137,8 +137,8 @@ async function main(): Promise<void> {
   if (!providerKey) {
     console.warn(
       "Warning: no OPENAI_API_KEY or ANTHROPIC_API_KEY found in environment.\n" +
-        "Starter/Professional tiers require a provider key (BYOK). " +
-        "If you are on an Enterprise tier, this warning can be ignored.",
+        "The Free tier requires a provider key (BYOK). " +
+        "On Professional or Enterprise, this warning can be ignored.",
     );
   }
 

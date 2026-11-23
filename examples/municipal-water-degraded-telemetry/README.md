@@ -2,11 +2,12 @@
 
 ## API Key
 
-To run this showcase, you must mint a ramen-ai API key. We offer a **Free
-Starter Tier** (1,000 evaluations/month, BYOK). Mint your key at:
+To run this showcase, you must mint a ramen ai API key. The **Free** tier
+includes 1,000 custom-tool evaluations per month and unmetered preset
+evaluations (BYOK). Mint your key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
-Starter and Professional users can set `OPENAI_API_KEY` to forward OpenAI BYOK credentials on each evaluation. Enterprise accounts with managed provider credentials should leave it blank; the demo then omits both provider parameters.
+Free-tier users set `OPENAI_API_KEY` to forward OpenAI BYOK credentials on each evaluation. Professional and Enterprise accounts use managed inference and should leave it blank; the demo then omits both provider parameters.
 
 ## Dataset
 
@@ -81,7 +82,7 @@ Set only local values in `.env`:
 ```dotenv
 # API keys
 RAMEN_API_KEY=
-# Optional for Starter/Professional BYOK; leave blank for managed-provider accounts.
+# Required on the Free tier (BYOK); leave blank on Professional or Enterprise.
 OPENAI_API_KEY=
 
 # API and dataset configuration
@@ -120,13 +121,13 @@ Both commands fail rather than fabricate a demonstration if the approved dataset
 
 ## Production evaluation
 
-After setting `RAMEN_API_KEY`, set `OPENAI_API_KEY` for Starter/Professional BYOK or leave it blank for an Enterprise account with managed provider credentials, then run:
+After setting `RAMEN_API_KEY`, set `OPENAI_API_KEY` for Free-tier BYOK or leave it blank on Professional or Enterprise, then run:
 
 ```bash
 ./.venv/bin/python -m municipal_water_degraded_telemetry run
 ```
 
-A Starter/Professional request without a usable BYOK key can return `402 Payment Required`; an absent key is intentional for managed-provider accounts.
+A Free-tier request without a usable BYOK key can return `402 Payment Required`; an absent key is intentional on Professional and Enterprise.
 
 The runner evaluates:
 

@@ -49,7 +49,9 @@ from .governed_types import (
 from .memory_mesh import MemoryMeshApi
 from .resources import BundlesApi, ReceiptsApi
 from .types import AttestationPayload, ComplianceVerdict
-from .verifier import AUDIT_PUBLIC_KEYS, VERDICT_ALLOW, VERDICT_BLOCK, signed_verdict_problem
+from ._verdict import build_verdict
+from .trial import RamenTrialClient
+from .verifier import AUDIT_PUBLIC_KEYS
 
 _EVALUATE_PATH = "/api/v1/paas/evaluate"
 _DEFAULT_BASE_URL = "https://api.ramenai.dev"
@@ -90,7 +92,10 @@ class RamenClient:
         transport: httpx.BaseTransport | None = None,
     ) -> None:
         if not api_key:
-            raise ValueError("api_key must be a non-empty string.")
+            raise ValueError(
+                "api_key must be a non-empty string. "
+                "For the public keyless trial use RamenClient.trial()."
+            )
         self._api_key = api_key
         self._require_verified_receipt = require_verified_receipt
         self._public_keys: Mapping[str, str] = AUDIT_PUBLIC_KEYS if public_keys is None else public_keys
@@ -113,6 +118,29 @@ class RamenClient:
     # ---------------------------------------------------------------------- #
     # Public API                                                               #
     # ---------------------------------------------------------------------- #
+
+    @staticmethod
+    def trial(
+        *,
+        base_url: str = _DEFAULT_BASE_URL,
+        timeout: float = _DEFAULT_TIMEOUT,
+        require_verified_receipt: bool = True,
+        public_keys: Mapping[str, str] | None = None,
+        transport: httpx.BaseTransport | None = None,
+    ) -> RamenTrialClient:
+        """Create a :class:`ramen_ai.RamenTrialClient` for the public keyless trial.
+
+        This is an explicit opt-in. The returned client holds no API key and
+        sends no credentials, and ``RamenClient(...)`` never falls back to it
+        when a key is missing.
+        """
+        return RamenTrialClient(
+            base_url=base_url,
+            timeout=timeout,
+            require_verified_receipt=require_verified_receipt,
+            public_keys=public_keys,
+            transport=transport,
+        )
 
     def evaluate_compliance(
         self,
@@ -235,66 +263,10 @@ class RamenClient:
             raise _invalid(response, "evaluate response was not a JSON object")
         data: dict[str, Any] = envelope.get("data") or {}
 
-        allowed: bool = data.get("allowed", False)
-        resolved_policy_ids: list[str] = data.get("policy_ids", [])
-        executed_at: str = data.get("executed_at", "")
-        total_violations: list[dict[str, Any]] = data.get("total_violations", [])
-        results: list[dict[str, Any]] = data.get("results", [])
-        statutory_anchors: list[str] | None = data.get("statutory_anchors")
-        receipt: dict[str, Any] | None = data.get("receipt")
-        receipt_alert: str | None = data.get("receipt_alert")
-
-        # ------------------------------------------------------------------ #
-        # Cryptographic verification                                           #
-        # ------------------------------------------------------------------ #
-        receipt_valid: bool | None = None
-        receipt_reason: str | None = None
-
-        if receipt and receipt.get("canonical_payload"):
-            # The signed verdict must match the response's own ``allowed``, and
-            # the signed timestamp, policy ids and anchors must match the response.
-            receipt_reason = signed_verdict_problem(
-                receipt,
-                input_text,
-                VERDICT_ALLOW if allowed is True else VERDICT_BLOCK,
-                public_keys=self._public_keys,
-                binding={
-                    "executed_at": executed_at,
-                    "policy_ids": resolved_policy_ids,
-                    "statutory_anchors": statutory_anchors,
-                },
-            )
-            receipt_valid = receipt_reason is None
-
-        receipt_verified: bool = receipt_valid is True
-
-        # ------------------------------------------------------------------ #
-        # Steering string — pipe-join all host-agent recovery directives.      #
-        # ------------------------------------------------------------------ #
-        steering_parts: list[str] = []
-
-        for v in total_violations:
-            instr = v.get("recovery_instruction")
-            if instr:
-                steering_parts.append(instr)
-
-        for r in results:
-            instr = r.get("instruction")
-            if instr:
-                steering_parts.append(instr)
-
-        steering: str | None = " | ".join(steering_parts) if steering_parts else None
-
-        verdict: ComplianceVerdict = {
-            "allowed": allowed,
-            "receipt_verified": receipt_verified,
-            "receipt_valid": receipt_valid,
-            "receipt_reason": receipt_reason,
-            "receipt_alert": receipt_alert,
-            "steering": steering,
-            "policy_ids": resolved_policy_ids,
-            "data": data,  # type: ignore[typeddict-item]
-        }
+        verdict = build_verdict(data, input_text, self._public_keys)
+        receipt_verified = verdict["receipt_verified"]
+        receipt_reason = verdict["receipt_reason"]
+        receipt_alert = verdict["receipt_alert"]
         if self._require_verified_receipt and not receipt_verified:
             raise ReceiptVerificationError(
                 receipt_reason or receipt_alert or "No Schema V5 receipt was returned.",

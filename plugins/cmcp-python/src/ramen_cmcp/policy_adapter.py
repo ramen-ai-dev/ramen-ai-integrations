@@ -15,6 +15,13 @@ Usage in a cMCP-compatible gateway:
         # return deny to cMCP gateway
         raise ToolCallDeniedError(decision.deny_message)
 
+Without an API key, use the keyless trial (10 evaluations per day per network):
+
+    adapter = RamenCmcpAdapter(
+        client=RamenClient.trial(),
+        bundle_ids=["ramen__shield_core_it"],
+    )
+
 The adapter is stateless and thread-safe.  One instance may be shared across
 concurrent request handlers.
 
@@ -63,7 +70,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Any
 
-from ramen_ai import RamenClient
+from ramen_ai import RamenClient, RamenTrialClient
 
 
 @dataclass(frozen=True)
@@ -102,7 +109,16 @@ class RamenCmcpAdapter:
     Args:
         api_key:
             ramen-ai platform bearer token (``ramen_ak_...``).
-            Load from ``RAMEN_API_KEY``; never hard-code.
+            Load from ``RAMEN_API_KEY``; never hard-code. Pass this or
+            *client*, not both. ``RAMEN_API_KEY`` is read only when neither
+            is given.
+        client:
+            An existing :class:`ramen_ai.RamenClient`, or the keyless trial
+            client from ``RamenClient.trial()``. A trial client evaluates
+            exactly one bundle per call, accepts no *policy_ids*,
+            *provider_key* or *provider_name*, sends no ``_cmcp`` context, and
+            ignores ``OPENAI_API_KEY``. The adapter does not close a client it
+            was given; *base_url* and *timeout* then belong to that client.
         bundle_ids:
             One or more ramen-ai bundle slugs to evaluate against.
             Mutually exclusive with ``policy_ids``; both may be supplied.
@@ -110,7 +126,7 @@ class RamenCmcpAdapter:
             Explicit policy UUIDs.  Optional alongside ``bundle_ids``.
         provider_key:
             BYOK — forwarded as ``X-Provider-Key``.
-            Required on Starter/Professional tiers.
+            Required on the Free tier.
         provider_name:
             BYOK — provider routing hint.  Defaults to ``"openai"``.
         base_url:
@@ -123,6 +139,7 @@ class RamenCmcpAdapter:
         self,
         api_key: str | None = None,
         *,
+        client: RamenClient | RamenTrialClient | None = None,
         bundle_ids: list[str] | None = None,
         policy_ids: list[str] | None = None,
         provider_key: str | None = None,
@@ -130,24 +147,42 @@ class RamenCmcpAdapter:
         base_url: str = "https://api.ramenai.dev",
         timeout: float = 30.0,
     ) -> None:
-        resolved_key = api_key or os.environ.get("RAMEN_API_KEY", "")
-        if not resolved_key:
-            raise ValueError(
-                "api_key must be provided or RAMEN_API_KEY must be set in the environment."
-            )
+        if client is not None and api_key:
+            raise ValueError("Pass either 'api_key' or 'client', not both.")
         if not bundle_ids and not policy_ids:
             raise ValueError(
                 "Provide at least one of 'bundle_ids' or 'policy_ids'."
             )
-
-        self._client = RamenClient(
-            api_key=resolved_key,
-            base_url=base_url,
-            timeout=timeout,
-        )
+        self._owns_client = client is None
+        if isinstance(client, RamenTrialClient):
+            if len(bundle_ids or []) != 1 or policy_ids:
+                raise ValueError(
+                    "The keyless trial evaluates exactly one entry in 'bundle_ids' "
+                    "and accepts no 'policy_ids'."
+                )
+            if provider_key or provider_name:
+                raise ValueError(
+                    "The keyless trial uses managed inference; "
+                    "'provider_key' and 'provider_name' are not accepted."
+                )
+            self._provider_key = None
+        else:
+            self._provider_key = provider_key or os.environ.get("OPENAI_API_KEY")
+        if client is None:
+            resolved_key = api_key or os.environ.get("RAMEN_API_KEY", "")
+            if not resolved_key:
+                raise ValueError(
+                    "api_key must be provided or RAMEN_API_KEY must be set in the environment. "
+                    "For the keyless trial pass client=RamenClient.trial()."
+                )
+            client = RamenClient(
+                api_key=resolved_key,
+                base_url=base_url,
+                timeout=timeout,
+            )
+        self._client = client
         self._bundle_ids = bundle_ids
         self._policy_ids = policy_ids
-        self._provider_key = provider_key or os.environ.get("OPENAI_API_KEY")
         self._provider_name = provider_name
 
     # ── public ────────────────────────────────────────────────────────────────
@@ -170,14 +205,20 @@ class RamenCmcpAdapter:
         """
         input_text, context = self._extract(tool_call_payload)
 
-        result = self._client.evaluate_compliance(
-            input_text=input_text,
-            bundle_ids=self._bundle_ids,
-            policy_ids=self._policy_ids,
-            context=context,
-            provider_key=self._provider_key,
-            provider_name=self._provider_name,
-        )
+        if isinstance(self._client, RamenTrialClient):
+            # The trial accepts only the input and one bundle: no context.
+            result = self._client.try_evaluate(
+                input_text, bundle_id=(self._bundle_ids or [""])[0]
+            )
+        else:
+            result = self._client.evaluate_compliance(
+                input_text=input_text,
+                bundle_ids=self._bundle_ids,
+                policy_ids=self._policy_ids,
+                context=context,
+                provider_key=self._provider_key,
+                provider_name=self._provider_name,
+            )
 
         allowed: bool = result["allowed"]
         receipt: dict[str, Any] | None = result["data"].get("receipt")
@@ -200,8 +241,9 @@ class RamenCmcpAdapter:
         )
 
     def close(self) -> None:
-        """Release the underlying HTTP connection pool."""
-        self._client.close()
+        """Release the HTTP connection pool, unless the client was passed in."""
+        if self._owns_client:
+            self._client.close()
 
     def __enter__(self) -> "RamenCmcpAdapter":
         return self
