@@ -387,7 +387,7 @@ def test_trial_constants_match_the_deployed_contract():
     assert TRIAL_PATH == "/api/v1/paas/try"
     assert TRIAL_BUNDLE_IDS == PRODUCTION_BUNDLE_IDS
     assert len(TRIAL_BUNDLE_IDS) == 7
-    assert ramen_ai.__version__ == "0.3.5"
+    assert ramen_ai.__version__ == "0.3.6"
 
 
 def test_is_trial_receipt_id_accepts_trial_uuid_only():

@@ -526,6 +526,10 @@ starting with a letter or digit). Request bodies never carry `tenant_id` or
 | `memory.recall(request, { subTenantId })` | `POST /memory/recall` | `memory:read` |
 | `memory.lessons({ subTenantId }, { reviewStatus?, limit?, before? })` | `GET /memory/lessons` | `memory:read` |
 | `memory.reviewLesson(lessonId, decision, { subTenantId }, reason?)` | `PATCH /memory/lessons/:id` | `memory:admin` |
+| `memory.ingestBlockCandidates(batch, { subTenantId })` | `POST /memory/block-candidates` | `memory:write` |
+| `memory.ingestBlockBatches(batches, { subTenantId })` | `POST /memory/block-candidates`, once per batch | `memory:write` |
+| `memory.listBlockCandidates({ subTenantId }, { status?, layer?, minOccurrences?, since?, limit?, cursor? })` | `GET /memory/block-candidates` | `memory:read` |
+| `memory.reviewBlockCandidate(candidateId, status, { subTenantId }, reason?)` | `PATCH /memory/block-candidates/:id` | `memory:admin` |
 | `memory.subTenants()` | `GET /memory/sub-tenants` | `memory:admin` |
 | `memory.eraseSubTenant(subTenantId)` | `DELETE /memory/sub-tenants/:id` | `memory:admin` |
 
@@ -550,6 +554,38 @@ if (recall.match) console.log(recall.lesson.steering_directive); // treat as dat
 
 `decision` is `"approve"`, `"reject"` or `"quarantine"`; `lessonId` must be a
 lowercase UUID v4.
+
+#### Block candidates
+
+`ingestBlockCandidates` takes one batch, `{ schema, source_id, candidates }` with
+1 to 25 lines, in the shape ramen foundry's `SqliteBlockStore.export_batches()`
+yields (a JSON-serialized export works as is). `ingestBlockBatches` takes any
+iterable or async iterable of batches and sends them in order. HTTP 200 and 201
+both succeed, and a line the server rejects is reported instead of thrown:
+`created`, `merged` and `rejected` are totals, and `rejected_lines` lists each
+rejected line with its `code`, `message` and `batch_index`. A batch-level failure,
+such as a 409 `CANDIDATE_LIMIT_EXCEEDED` or a 503, throws `RamenApiError` and
+stops. Counts are cumulative per `source_id`, so sending the same batches again
+never double counts.
+
+```ts
+const totals = await client.memory.ingestBlockBatches(batches, { subTenantId: "warehouse-amr" });
+console.log(totals.created, totals.merged, totals.rejected, totals.rejected_lines);
+
+let page = await client.memory.listBlockCandidates({ subTenantId: "warehouse-amr" }, { status: "new", limit: 50 });
+while (page.next_cursor) {
+  page = await client.memory.listBlockCandidates(
+    { subTenantId: "warehouse-amr" },
+    { status: "new", limit: 50, cursor: page.next_cursor },
+  );
+}
+await client.memory.reviewBlockCandidate(candidateId, "reviewed", { subTenantId: "warehouse-amr" });
+```
+
+`status` is `"new"`, `"reviewed"`, `"dismissed"` or `"promoted"` when listing;
+`reviewBlockCandidate` sets `"reviewed"` or `"dismissed"`. `candidateId` is a
+lowercase UUID of any version, `limit` is 1 to 100, and `since` is an ISO 8601
+string with a UTC offset or a `Date`.
 
 ---
 

@@ -528,6 +528,10 @@ never carry `tenant_id` or `sub_tenant_id`. A malformed `sub_tenant_id` raises
 | `memory.recall(request, *, sub_tenant_id)` | `POST /memory/recall` | `memory:read` |
 | `memory.lessons(*, sub_tenant_id, review_status=None, limit=None, before=None)` | `GET /memory/lessons` | `memory:read` |
 | `memory.review_lesson(lesson_id, decision, *, sub_tenant_id, reason=None)` | `PATCH /memory/lessons/:id` | `memory:admin` |
+| `memory.ingest_block_candidates(batch, *, sub_tenant_id)` | `POST /memory/block-candidates` | `memory:write` |
+| `memory.ingest_block_batches(batches, *, sub_tenant_id)` | `POST /memory/block-candidates`, once per batch | `memory:write` |
+| `memory.list_block_candidates(*, sub_tenant_id, status=None, layer=None, min_occurrences=None, since=None, limit=None, cursor=None)` | `GET /memory/block-candidates` | `memory:read` |
+| `memory.review_block_candidate(candidate_id, status, *, sub_tenant_id, reason=None)` | `PATCH /memory/block-candidates/:id` | `memory:admin` |
 | `memory.sub_tenants()` | `GET /memory/sub-tenants` | `memory:admin` |
 | `memory.erase_sub_tenant(sub_tenant_id)` | `DELETE /memory/sub-tenants/:id` | `memory:admin` |
 
@@ -552,6 +556,38 @@ if recall["match"]:
 
 `decision` is `"approve"`, `"reject"` or `"quarantine"`; `lesson_id` must be a
 lowercase UUID v4.
+
+#### Block candidates
+
+`ingest_block_candidates` takes one batch, `{"schema", "source_id", "candidates"}`
+with 1 to 25 lines, exactly as `SqliteBlockStore.export_batches()` from ramen
+foundry yields it. `ingest_block_batches` sends every batch of an export in
+order. HTTP 200 and 201 both succeed, and a line the server rejects is reported
+instead of raised: `summary` counts `created`, `merged` and `rejected`, and
+`rejected_lines` lists each rejected line with its `code`, `message` and
+`batch_index`. A batch-level failure, such as a 409 `CANDIDATE_LIMIT_EXCEEDED`
+or a 503, raises `RamenApiError` and stops. Counts are cumulative per
+`source_id`, so sending the same batches again never double counts.
+
+```python
+from ramen_foundry.core.sqlite_block_store import SqliteBlockStore
+
+with SqliteBlockStore("blocks.sqlite3") as store:
+    totals = client.memory.ingest_block_batches(store.export_batches(), sub_tenant_id="warehouse-amr")
+print(totals["created"], totals["merged"], totals["rejected"])
+
+page = client.memory.list_block_candidates(sub_tenant_id="warehouse-amr", status="new", limit=50)
+while page["next_cursor"]:
+    page = client.memory.list_block_candidates(
+        sub_tenant_id="warehouse-amr", status="new", limit=50, cursor=page["next_cursor"]
+    )
+client.memory.review_block_candidate(candidate_id, "reviewed", sub_tenant_id="warehouse-amr")
+```
+
+`status` is `"new"`, `"reviewed"`, `"dismissed"` or `"promoted"` when listing;
+`review_block_candidate` sets `"reviewed"` or `"dismissed"`. `candidate_id` is a
+lowercase UUID of any version, `limit` is 1 to 100, and `since` is an ISO 8601
+string with a UTC offset or a timezone-aware `datetime`.
 
 ### `RemoteForgeMemoryStore` (ramen forge community memory)
 

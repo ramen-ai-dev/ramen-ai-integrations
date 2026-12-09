@@ -64,12 +64,24 @@ export type {
   ReceiptLedgerEntry,
   ReceiptLedgerPage,
 } from "./resources.js";
-export { MemoryMeshApi, assertSubTenantId } from "./memory/MemoryMesh.js";
+export { BLOCK_CANDIDATE_SCHEMA, MemoryMeshApi, assertSubTenantId } from "./memory/MemoryMesh.js";
 export type {
+  BlockBatchesResult,
+  BlockCandidate,
+  BlockCandidateBatch,
+  BlockCandidateDecision,
+  BlockCandidateIngestResult,
+  BlockCandidateLine,
+  BlockCandidateLineResult,
+  BlockCandidateList,
+  BlockCandidateReviewResult,
+  BlockCandidateStatus,
+  BlockCandidateSummary,
   EraseResult,
   FixRequest,
   FixResult,
   LessonList,
+  ListBlockCandidatesOptions,
   ListLessonsOptions,
   MemoryCallOptions,
   MemoryReceipt,
@@ -79,6 +91,7 @@ export type {
   RecallLesson,
   RecallRequest,
   RecallResult,
+  RejectedBlockCandidate,
   ReviewQueueLesson,
   ReviewResult,
   SubTenant,
