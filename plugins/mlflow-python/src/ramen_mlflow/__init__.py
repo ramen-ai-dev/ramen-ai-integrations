@@ -1,9 +1,9 @@
 """
-ramen-ai MLflow integration — algorithmic governance for classical ML.
+ramen ai MLflow integration — algorithmic governance for classical ML.
 
 Wraps an MLflow pyfunc model so every inference request is evaluated against
-ramen-ai compliance policies before the wrapped model runs. Feature values (and
-SHAP attributions where available) are serialised and submitted to the ramen-ai
+ramen ai compliance policies before the wrapped model runs. Feature values (and
+SHAP attributions where available) are serialised and submitted to the ramen ai
 evaluation API; a BLOCKED verdict raises :exc:`GovernanceDeniedException` and the
 wrapped model is never invoked.
 
@@ -20,7 +20,7 @@ Quick start::
 
     mlflow.pyfunc.log_model(name="governed-model", python_model=governed)
 
-The ramen-ai API key is read from ``RAMEN_API_KEY`` in the serving environment
+The ramen ai API key is read from ``RAMEN_API_KEY`` in the serving environment
 at call time and is never serialised into the model artifact.
 """
 

@@ -1,7 +1,7 @@
 /**
  * @ramen-ai/agt-middleware
  *
- * ramen-ai L2 Semantic Firewall middleware for the Microsoft Agent Governance
+ * ramen ai pre-execution semantic firewall middleware for the Microsoft Agent Governance
  * Toolkit (TypeScript SDK). Public surface:
  *
  *   - RamenClient            — re-exported from @ramen-ai/node-core

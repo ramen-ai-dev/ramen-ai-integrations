@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ramen-ai-core"
 dynamic = ["version"]
-description = "Synchronous Python client for the ramen-ai API with local Ed25519 V5 receipt verification."
+description = "Synchronous Python client for the ramen ai API with local Ed25519 V5 receipt verification."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

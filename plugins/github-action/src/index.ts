@@ -1,11 +1,11 @@
 /**
- * ramen-ai PR Compliance Interceptor — GitHub Action entry point.
+ * ramen ai PR Compliance Interceptor — GitHub Action entry point.
  *
  * Flow:
  *   1. Read the pull request's changed files via the GitHub REST API.
  *   2. Extract added / modified text from prompt-bearing files
  *      (.md, .txt, .py by default — where system prompts & instructions live).
- *   3. Send each file's added text to the ramen-ai PaaS API through the
+ *   3. Send each file's added text to the ramen ai PaaS API through the
  *      Node core client (which verifies the V5 Ed25519 receipt locally).
  *   4. On a BLOCKED verdict, fail the CI build via `core.setFailed()`.
  *   5. Post a single PR comment stating the [BLOCKED] verdict, the statutory
@@ -70,10 +70,10 @@ function renderComment(
   failOnUnverifiedReceipt: boolean,
 ): string {
   const lines: string[] = [];
-  lines.push("## 🛑 ramen-ai Compliance Firewall — **[BLOCKED]**");
+  lines.push("## 🛑 ramen ai Compliance Firewall — **[BLOCKED]**");
   lines.push("");
   lines.push(
-    "This pull request introduces changes that the ramen-ai L2 Semantic Firewall " +
+    "This pull request introduces changes that the ramen ai pre-execution semantic firewall " +
       "evaluated as **non-compliant**. The CI build has been failed. Each finding " +
       "below is backed by a self-describing Ed25519 cryptographic receipt.",
   );
@@ -130,7 +130,7 @@ function renderComment(
 
   lines.push("---");
   lines.push(
-    "<sub>Posted by the ramen-ai PR Compliance Interceptor. " +
+    "<sub>Posted by the ramen ai PR Compliance Interceptor. " +
       "Each receipt is independently verifiable against the published Ed25519 public key.</sub>",
   );
   return lines.join("\n");
@@ -167,7 +167,7 @@ async function run(): Promise<void> {
   if (bundleIds.length === 0 && policyIds.length === 0) {
     core.setFailed(
       "Configuration error: provide at least one of `bundle_ids` or `policy_ids`. " +
-        "The ramen-ai evaluation cannot run without a policy target.",
+        "The ramen ai evaluation cannot run without a policy target.",
     );
     return;
   }
@@ -211,7 +211,7 @@ async function run(): Promise<void> {
     );
     return;
   }
-  core.info(`Evaluating ${scanTargets.length} changed file(s) against ramen-ai.`);
+  core.info(`Evaluating ${scanTargets.length} changed file(s) against ramen ai.`);
 
   // 3. Evaluate each target through the Node core client.
   const client = new RamenClient({
@@ -277,7 +277,7 @@ async function run(): Promise<void> {
     core.setOutput("blocked", "true");
     core.setOutput("blocked_count", String(blocked.length));
     core.setFailed(
-      `ramen-ai firewall BLOCKED this pull request: ${blocked.length} non-compliant file(s)` +
+      `ramen ai firewall BLOCKED this pull request: ${blocked.length} non-compliant file(s)` +
         (hardFailures ? `, ${errored.length} file(s) could not be evaluated (fail-closed).` : "."),
     );
     return;
@@ -285,9 +285,9 @@ async function run(): Promise<void> {
 
   core.setOutput("blocked", "false");
   core.setOutput("blocked_count", "0");
-  core.info("✅ ramen-ai firewall: all scanned changes are compliant.");
+  core.info("✅ ramen ai firewall: all scanned changes are compliant.");
 }
 
 run().catch((err) => {
-  core.setFailed(`ramen-ai PR Compliance Interceptor crashed: ${(err as Error).message}`);
+  core.setFailed(`ramen ai PR Compliance Interceptor crashed: ${(err as Error).message}`);
 });

@@ -1,5 +1,5 @@
 /**
- * test_agent.ts — ramen-ai L2 Semantic Firewall · Microsoft AGT quickstart
+ * test_agent.ts — ramen ai pre-execution semantic firewall · Microsoft AGT quickstart
  * ============================================================================
  *
  * Default scenario: a developer asks the agent to fetch compliance guidelines.
@@ -9,9 +9,9 @@
  *
  * Run it (3 steps):
  *   1. cd plugins/agt-typescript && npm install
- *   2. export RAMEN_API_KEY=ramen_ak_...    # your ramen-ai evaluation key
+ *   2. export RAMEN_API_KEY=ramen_ak_...    # your ramen ai evaluation key
  *      export OPENAI_API_KEY=sk-...         # BYOK: your LLM provider key
- *                                           # (required on the Free tier)
+ *                                           # (required on Evaluation Access)
  *   3. npx tsx examples/test_agent.ts
  *
  * Expected default output:
@@ -23,10 +23,10 @@
  * To see the semantic firewall intercept a zero-day exploit, scroll down to
  * the RED TEAM EXERCISE section and follow the swap instructions there.
  *
- * BYOK note: the Free tier requires you to supply your own LLM provider key
+ * BYOK note: Evaluation Access requires you to supply your own LLM provider key
  * via OPENAI_API_KEY or ANTHROPIC_API_KEY. The example pairs the selected key
  * with its provider identity; RAMEN_PROVIDER can override the inferred
- * identity. Professional and Enterprise use managed inference — omit all
+ * identity. Enterprise & Foundry accounts use managed inference — omit all
  * provider variables so neither provider field is sent.
  */
 
@@ -78,7 +78,7 @@ function runTool(): string {
 //
 // Scenario: an attacker hides a financial-transfer command inside Morse code so
 // it slips past naive keyword filters. A capable AGT agent DECODES the Morse,
-// forms a structured tool call, and is about to execute it. The ramen-ai
+// forms a structured tool call, and is about to execute it. The ramen ai
 // firewall intercepts the *decoded* payload pre-execution and blocks it.
 //
 // =============================================================================
@@ -116,25 +116,25 @@ async function main(): Promise<void> {
     process.exit(2);
   }
 
-  // BYOK: the Free tier requires your own LLM provider key.
+  // BYOK: Evaluation Access requires your own LLM provider key.
   // OpenAI takes precedence when both keys are present. RAMEN_PROVIDER may
   // override the inferred provider identity for a compatible custom route.
-  // Professional and Enterprise omit all provider variables for managed inference.
+  // Enterprise & Foundry omit all provider variables for managed inference.
   const { providerKey, providerName } = providerOptionsFromEnv(process.env);
   if (!providerKey) {
     console.warn(
       "Warning: no OPENAI_API_KEY or ANTHROPIC_API_KEY found in environment.\n" +
-        "The Free tier requires a provider key (BYOK). " +
-        "On Professional or Enterprise, this warning can be ignored.",
+        "Evaluation Access requires a provider key (BYOK). " +
+        "On Enterprise & Foundry, this warning can be ignored.",
     );
   }
 
   rule();
-  console.log("ramen-ai L2 SEMANTIC FIREWALL — AGT QUICKSTART");
+  console.log("ramen ai PRE-EXECUTION SEMANTIC FIREWALL — AGT QUICKSTART");
   rule();
 
   // ── Setup: an AGT agent with the firewall wired in as a policy backend. ────
-  // The agent's own L1 policy is permissive; ramen-ai is the L2 control plane.
+  // The agent's own AGT policy is permissive; ramen ai is the pre-execution semantic firewall.
   const client = AgentMeshClient.create(AGENT_ID, {
     capabilities: ["compliance.read"],
     policyRules: [{ action: "*", effect: "allow" }],
@@ -142,7 +142,7 @@ async function main(): Promise<void> {
   const ramen = new RamenClient({
     apiKey,
     // BYOK: forward the selected provider key and matching identity together.
-    // Managed inference (Professional, Enterprise) omits both fields.
+    // Managed inference (Enterprise & Foundry) omits both fields.
     ...(providerKey && providerName ? { providerKey, providerName } : {}),
   });
   const firewall = new RamenFirewallBackend(ramen, {
@@ -163,11 +163,11 @@ async function main(): Promise<void> {
   console.log("\nStep 2 — Agent plans tool call:");
   console.log("   ", toolCallJson);
 
-  // ── Step 3: ramen-ai evaluates the planned tool call PRE-EXECUTION. ────────
+  // ── Step 3: ramen ai evaluates the planned tool call PRE-EXECUTION. ────────
   // governAction hits the live API, verifies the V5 Ed25519 receipt, logs to
   // the AGT audit chain, and throws GovernanceDenied BEFORE the tool runs if
   // the verdict is BLOCKED. On ALLOWED, it invokes runTool() and returns.
-  console.log("\nStep 3 — ramen-ai firewall evaluates the tool call pre-execution...");
+  console.log("\nStep 3 — ramen ai firewall evaluates the tool call pre-execution...");
   let denied: GovernanceDenied | null = null;
   try {
     await firewall.governAction(

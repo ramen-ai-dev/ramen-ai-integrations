@@ -196,7 +196,7 @@ export function App() {
             ) : null}
 
             {workspaceTab === "outcome" ? (
-              result ? <GlassBreakCascade result={result} /> : <div className="workspace-empty"><span>Live L2 interception</span><h2>Run the governed comparison.</h2><p>The rejected attempt, policy steering, and verified output will appear here directly from the terminal event.</p><button className="button button--primary" type="button" disabled={!canRun} onClick={startRun}>Run now</button></div>
+              result ? <GlassBreakCascade result={result} /> : <div className="workspace-empty"><span>Live pre-execution interception</span><h2>Run the governed comparison.</h2><p>The rejected attempt, policy steering, and verified output will appear here directly from the terminal event.</p><button className="button button--primary" type="button" disabled={!canRun} onClick={startRun}>Run now</button></div>
             ) : null}
 
             {workspaceTab === "evidence" ? (

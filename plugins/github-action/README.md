@@ -1,18 +1,18 @@
-# ramen-ai PR Compliance Interceptor
+# ramen ai PR Compliance Interceptor
 
 <p align="center">
-  <img src="../../assets/ramen-logo.png" alt="ramen-ai" width="100"/>
+  <img src="../../assets/ramen-logo.png" alt="ramen ai" width="100"/>
 </p>
 
 
 ### Block unsafe AI outputs before execution.
 
 <p align="center">
-  <img src="assets/github-actions.png" alt="ramen-ai intercepting a non-compliant pull request" width="680"/>
+  <img src="assets/github-actions.png" alt="ramen ai intercepting a non-compliant pull request" width="680"/>
 </p>
 
 A GitHub Action that scans pull request diffs for AI prompt modifications,
-evaluates the added text against the **ramen-ai L2 Semantic Firewall**, and
+evaluates the added text against the **ramen ai pre-execution semantic firewall**, and
 fails the CI build on a `[BLOCKED]` verdict — posting a
 cryptographically-receipted comment on the PR.
 
@@ -64,16 +64,15 @@ cryptographically-receipted comment on the PR.
 
 ---
 
-## 🌐 ramen-ai Professional & Enterprise
+## 🌐 ramen ai Enterprise & Foundry
 
 Need to enforce the EU AI Act, FCA regulations, or custom company policies?
-The ramen-ai API scales beyond CI/CD to protect **live orchestration layers** —
+The ramen ai API scales beyond CI/CD to protect **live orchestration layers** —
 intercepting tool calls inside Microsoft AGT agents, LangChain pipelines, and
 PydanticAI workflows at runtime, with Ed25519-signed audit receipts on every
 decision.
 
-**Get a Free-tier API key (1,000 custom-tool evaluations per month, unmetered
-preset evaluations, BYOK) at
+**Get a free BYOK evaluation API key, or contact us about Enterprise & Foundry, at
 [https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
 ---
@@ -92,7 +91,7 @@ semantic intent, intercepted the unauthorized financial transfer, and blocked
 it pre-execution, issuing a verified Ed25519 receipt.
 
 <p align="center">
-  <img src="../../assets/grok-bankr.png" alt="ramen-ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
+  <img src="../../assets/grok-bankr.png" alt="ramen ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
 </p>
 
 ---
@@ -106,7 +105,7 @@ Before any unsafe instruction reaches a deployment pipeline, this Action catches
 it at the code-review gate.
 
 ### 🧠 Semantic Evaluation
-Each extracted text is sent to the ramen-ai evaluation API, which runs it
+Each extracted text is sent to the ramen ai evaluation API, which runs it
 against policy bundles using an LLM-grade evaluator. Pattern matching does not
 catch social-engineering payloads, authority-pressure evasion vectors, or
 synthetic falsification attacks. Semantic evaluation does.
@@ -123,7 +122,7 @@ Every evaluation returns a **V5 Ed25519 cryptographic receipt**. The receipt is
 verified locally against the published public key before any verdict is acted
 on. The signed canonical payload binds the verdict to a SHA-256 hash of the
 input — independently verifiable, immutable, and requiring no trust in the
-ramen-ai server.
+ramen ai server.
 
 ---
 
@@ -137,7 +136,7 @@ ramen-ai server.
 Add `.github/workflows/ramen-compliance.yml` to your repository:
 
 ```yaml
-name: ramen-ai Compliance
+name: ramen ai Compliance
 
 on:
   pull_request:
@@ -151,7 +150,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: ramen-ai PR Compliance Interceptor
+      - name: ramen ai PR Compliance Interceptor
         uses: ramen-ai-dev/ramen-ai-action@v1.0.3
         with:
           ramen_api_key: ${{ secrets.RAMEN_API_KEY }}
@@ -167,10 +166,10 @@ the `action.yml` default resolving at runtime.
 
 ## Bring Your Own Key (BYOK)
 
-The Free tier requires your own LLM provider key. The Action forwards it
+Evaluation Access requires your own LLM provider key. The Action forwards it
 together with `provider_name` so ramen ai routes the request to the correct
 provider. Without a provider key, evaluations return `402 Payment Required` on
-the Free tier.
+Evaluation Access.
 
 ### 1. Add your secrets to GitHub
 
@@ -184,7 +183,7 @@ the Free tier.
 ### 2. Pass the provider key and identity in your workflow
 
 ```yaml
-      - name: ramen-ai PR Compliance Interceptor
+      - name: ramen ai PR Compliance Interceptor
         uses: ramen-ai-dev/ramen-ai-action@v1.0.3
         with:
           ramen_api_key: ${{ secrets.RAMEN_API_KEY }}
@@ -197,7 +196,7 @@ the Free tier.
 Accepted provider names include `openai`, `anthropic`, and `google`. Store the
 matching key in a GitHub secret and never inline it in workflow YAML.
 
-**Professional and Enterprise:** omit both `provider_key` and `provider_name`;
+**Enterprise & Foundry:** omit both `provider_key` and `provider_name`;
 ramen ai uses managed inference.
 
 ---
@@ -210,9 +209,9 @@ ramen ai uses managed inference.
 | `github_token` | **yes** | — | Pass `${{ secrets.GITHUB_TOKEN }}` explicitly. The job must also declare `permissions: contents: read` and `pull-requests: write` at **job level**. |
 | `bundle_ids` | one of | `""` | Comma-separated bundle slugs (e.g. `ramen__shield_core_it`). |
 | `policy_ids` | one of | `""` | Explicit policy UUIDs for raw policy testing. |
-| `provider_key` | Free tier | `""` | BYOK LLM provider key, forwarded request-scoped. |
+| `provider_key` | Evaluation Access | `""` | BYOK LLM provider key, forwarded request-scoped. |
 | `provider_name` | with BYOK | `""` | Provider identity paired with `provider_key` (`openai`, `anthropic`, or `google`). |
-| `base_url` | no | `""` | Override the ramen-ai API base URL. |
+| `base_url` | no | `""` | Override the ramen ai API base URL. |
 | `file_extensions` | no | `.md,.txt,.py` | Comma-separated extensions whose added text is scanned. |
 | `fail_on_unverified_receipt` | no | `"true"` | When `true`, an unverifiable receipt is treated as a build failure. |
 
@@ -229,7 +228,7 @@ ramen ai uses managed inference.
 
 1. Reads the PR's changed files via the GitHub REST API.
 2. Keeps only files matching `file_extensions` and extracts added lines from each diff hunk.
-3. Sends each file's added text to the ramen-ai API through the Node core client, which verifies the V5 Ed25519 receipt locally.
+3. Sends each file's added text to the ramen ai API through the Node core client, which verifies the V5 Ed25519 receipt locally.
 4. On `[BLOCKED]`, calls `@actions/core.setFailed()` to break the build.
 5. Posts one aggregated PR comment with the verdict, statutory anchor(s), steering instruction, and receipt signature.
 
@@ -302,7 +301,7 @@ text. Your source content is not persisted in the receipt ledger. Verify
 offline: confirm `SHA-256(input) === payload_hash` and verify the Ed25519
 signature against the published public key.
 
-For a contractual zero-retention assurance, request ramen-ai's data processing
+For a contractual zero-retention assurance, request ramen ai's data processing
 agreement.
 
 ---

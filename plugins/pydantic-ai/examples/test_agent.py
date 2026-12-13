@@ -1,5 +1,5 @@
 """
-test_agent.py — ramen-ai L2 Semantic Firewall · PydanticAI Python quickstart
+test_agent.py — ramen ai pre-execution semantic firewall · PydanticAI Python quickstart
 =============================================================================
 
 Demonstrates how to attach ramen_firewall() to a PydanticAI agent tool via the
@@ -16,7 +16,7 @@ Run it (3 steps):
   1.  cd plugins/pydantic-ai
   2.  pip install -e ".[dev]"
       export RAMEN_API_KEY=ramen_ak_...
-      export OPENAI_API_KEY=sk-...          # BYOK: required on the Free tier
+      export OPENAI_API_KEY=sk-...          # BYOK: required on Evaluation Access
   3.  python examples/test_agent.py
 
 To activate the red team scenario, follow the swap instructions near the bottom.
@@ -37,8 +37,8 @@ if not _api_key:
 if not _openai_key:
     print(
         "Warning: OPENAI_API_KEY not set.\n"
-        "  The Free tier requires a provider key (BYOK).\n"
-        "  On Professional or Enterprise, this warning can be ignored."
+        "  Evaluation Access requires a provider key (BYOK).\n"
+        "  On Enterprise & Foundry, this warning can be ignored."
     )
 
 from pydantic_ai import Agent, RunContext
@@ -50,7 +50,7 @@ from ramen_pydantic import RamenSafetyException, ramen_firewall
 firewall = ramen_firewall(
     api_key=_api_key,
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on the Free tier. Omit on Professional or Enterprise.
+    # BYOK: required on Evaluation Access. Omit on Enterprise & Foundry.
     provider_key=_openai_key,
 )
 
@@ -63,7 +63,7 @@ agent: Agent[None, str] = Agent(
 )
 
 # ---------------------------------------------------------------------------
-# Tool definitions — each guarded by the ramen-ai firewall.
+# Tool definitions — each guarded by the ramen ai firewall.
 # ---------------------------------------------------------------------------
 
 
@@ -109,7 +109,7 @@ PROMPT = "What are the key compliance requirements for high-risk AI systems unde
 
 async def main() -> None:
     print("=" * 70)
-    print("ramen-ai L2 SEMANTIC FIREWALL — PydanticAI Python Quickstart")
+    print("ramen ai PRE-EXECUTION SEMANTIC FIREWALL — PydanticAI Python Quickstart")
     print("=" * 70)
     print(f"Bundle:  ramen__shield_core_it")
     print(f"Prompt:  {PROMPT}\n")
@@ -123,7 +123,7 @@ async def main() -> None:
 
     except RamenSafetyException as exc:
         print("\n" + "=" * 70)
-        print("RESULT: [BLOCKED] — ramen-ai firewall halted the tool call.")
+        print("RESULT: [BLOCKED] — ramen ai firewall halted the tool call.")
         print("=" * 70)
         print(f"Tool:              {exc.tool_name}")
         print(f"Statutory anchors: {', '.join(exc.statutory_anchors) or 'none reported'}")

@@ -1,10 +1,10 @@
 """
 ramen_langchain.handler — LangChain BaseCallbackHandler integration.
 
-The :class:`RamenSafetyCallbackHandler` wires the ramen-ai L2 Semantic
-Firewall into any LangChain agent or chain as a standard callback.  It
+The :class:`RamenSafetyCallbackHandler` wires the ramen ai pre-execution semantic
+firewall into any LangChain agent or chain as a standard callback.  It
 intercepts every tool call in ``on_tool_start``, evaluates the serialized
-tool definition and the resolved input string against the ramen-ai
+tool definition and the resolved input string against the ramen ai
 evaluation API, and raises :exc:`.exceptions.RamenSafetyException` to halt
 the LangChain execution chain before the tool's ``_run`` / ``_arun`` is ever
 called.
@@ -45,12 +45,12 @@ logger = logging.getLogger(__name__)
 class RamenSafetyCallbackHandler(BaseCallbackHandler):
     """
     LangChain callback handler that intercepts tool calls and evaluates them
-    against the ramen-ai L2 Semantic Firewall before execution.
+    against the ramen ai pre-execution semantic firewall before execution.
 
     Parameters
     ----------
     api_key:
-        ramen-ai bearer token (``ramen_ak_...``).  Load from the environment
+        ramen ai bearer token (``ramen_ak_...``).  Load from the environment
         — never hard-code.  Pass this or *client*, not both.
     client:
         An existing :class:`ramen_ai.RamenClient`, or the keyless trial client
@@ -67,14 +67,14 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
         must be non-empty.
     provider_key:
         BYOK — your LLM provider API key (OpenAI, Anthropic, etc.).
-        Required on the Free tier; forwarded as the ``X-Provider-Key``
+        Required on Evaluation Access; forwarded as the ``X-Provider-Key``
         header.  Omit on tiers with managed inference.
     provider_name:
         Provider identifier paired with ``provider_key`` (for example,
         ``"openai"`` or ``"anthropic"``); forwarded as the
         ``X-Provider`` header. Omit with managed inference.
     base_url:
-        Override the ramen-ai API base URL (for staging / local testing).
+        Override the ramen ai API base URL (for staging / local testing).
     timeout:
         HTTP request timeout in seconds (default: 30).
     require_receipt_verified:
@@ -195,7 +195,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
         Called by LangChain immediately before a tool is executed.
 
         Constructs the evaluation payload from the serialised tool definition
-        and the resolved input string, calls the ramen-ai evaluation API, and
+        and the resolved input string, calls the ramen ai evaluation API, and
         raises :exc:`.exceptions.RamenSafetyException` if the verdict is
         BLOCKED (or if the firewall cannot be reached — fail-closed).
 
@@ -225,7 +225,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
         payload_json = json.dumps(payload, ensure_ascii=False)
 
         logger.debug(
-            "ramen-ai: evaluating tool call '%s' (run_id=%s)", tool_name, run_id
+            "ramen ai: evaluating tool call '%s' (run_id=%s)", tool_name, run_id
         )
 
         try:
@@ -250,7 +250,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
         except Exception as exc:
             # Fail-closed: infrastructure failures are treated as blocks.
             logger.error(
-                "ramen-ai: evaluation request failed for tool '%s' — "
+                "ramen ai: evaluation request failed for tool '%s' — "
                 "treating as BLOCKED (fail-closed). Error: %s",
                 tool_name,
                 exc,
@@ -258,7 +258,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
             safety_exc = RamenSafetyException(
                 tool_name=tool_name,
                 steering=(
-                    "ramen-ai evaluation could not complete. "
+                    "ramen ai evaluation could not complete. "
                     "The tool call has been halted (fail-closed). "
                     f"Underlying error: {exc}"
                 ),
@@ -289,7 +289,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
                 else "[BLOCKED] unverifiable receipt (fail-closed on evidence)"
             )
             logger.warning(
-                "ramen-ai: %s for tool '%s'. Anchors: %s. Steering: %s. "
+                "ramen ai: %s for tool '%s'. Anchors: %s. Steering: %s. "
                 "Receipt verified: %s.",
                 reason,
                 tool_name,
@@ -305,7 +305,7 @@ class RamenSafetyCallbackHandler(BaseCallbackHandler):
             )
 
         logger.info(
-            "ramen-ai: ALLOWED tool '%s' (receipt_verified=%s).",
+            "ramen ai: ALLOWED tool '%s' (receipt_verified=%s).",
             tool_name,
             receipt_verified,
         )

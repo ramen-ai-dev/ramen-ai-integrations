@@ -1,14 +1,14 @@
-# ramen-ai MLflow Integration
+# ramen ai MLflow Integration
 
 <p align="center">
-  <img src="../../assets/ramen-logo.png" alt="ramen-ai" width="100"/>
+  <img src="../../assets/ramen-logo.png" alt="ramen ai" width="100"/>
 </p>
 
 Algorithmic governance for classical ML models served via
 [MLflow](https://mlflow.org/), Databricks, or MLflow Model Serving.
 
 `RamenGovernedModel` is an `mlflow.pyfunc.PythonModel` that wraps an existing
-model and interposes a ramen-ai compliance evaluation between the inference
+model and interposes a ramen ai compliance evaluation between the inference
 request and the model's prediction. Feature values — and SHAP attributions where
 available — are serialised and evaluated for proxy bias and regulatory
 compliance. A `[BLOCKED]` verdict raises `GovernanceDeniedException` and the
@@ -72,17 +72,17 @@ semantic intent, intercepted the unauthorized financial transfer, and blocked
 it pre-execution, issuing a verified Ed25519 receipt.
 
 <p align="center">
-  <img src="../../assets/grok-bankr.png" alt="ramen-ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
+  <img src="../../assets/grok-bankr.png" alt="ramen ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
 </p>
 
 ---
 
 ## API Key
 
-Authenticated evaluation needs an API key. The **Free** tier includes unmetered
-preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
-Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
-**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
+Authenticated evaluation needs an API key. ramen ai offers two commercial tracks: **Evaluation Access** (a keyless
+public trial and a free BYOK API key) and **Enterprise & Foundry** (custom
+contracted throughput and managed inference). Get an evaluation key, or
+contact us about Enterprise & Foundry, at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 Serving a registered model needs a key. For local experiments without an
 account, see [Keyless trial](#keyless-trial).
@@ -113,7 +113,7 @@ pip install -e "plugins/mlflow-python[dev]"   # with test dependencies
 
 ```bash
 export RAMEN_API_KEY=ramen_ak_...   # required in the serving environment
-export OPENAI_API_KEY=sk-...        # required on the Free tier (BYOK)
+export OPENAI_API_KEY=sk-...        # required on Evaluation Access (BYOK)
 ```
 
 **The API key is never serialised into the model artifact.** It is read from the
@@ -124,16 +124,16 @@ appear in the instance state.
 
 ### BYOK (Bring Your Own Key)
 
-The Free tier requires your own LLM provider key (OpenAI, Anthropic, etc.).
+Evaluation Access requires your own LLM provider key (OpenAI, Anthropic, etc.).
 `RamenGovernedModel` reads it from `OPENAI_API_KEY` and forwards it as the
 `X-Provider-Key` header on every evaluation request. Without it the API returns
-`402 Payment Required` on the Free tier.
+`402 Payment Required` on Evaluation Access.
 
 Set `provider_name` on the constructor to route to a non-default provider
 (forwarded as `X-Provider`; accepted values: `"openai"` (default),
 `"anthropic"`, `"google"`, `"synthetic"`, `"hyperbolic"`).
 
-Professional and Enterprise use managed inference — the serving environment
+Enterprise & Foundry accounts use managed inference — the serving environment
 does not need `OPENAI_API_KEY` set at all.
 
 ### Keyless trial
@@ -257,7 +257,7 @@ mlflow.pyfunc.log_model(
 | `inner_model` | `Any` | Model to wrap; must expose `predict`. Omit to load from artifacts. |
 | `feature_names` | `list[str]` | Explicit ordering / subset of features to submit. Defaults to all columns. |
 | `provider_name` | `str` | BYOK routing hint (`openai` default, `anthropic`, `google`, `synthetic`, `hyperbolic`). |
-| `model_name` | `str` | Label recorded in the ramen-ai audit context. |
+| `model_name` | `str` | Label recorded in the ramen ai audit context. |
 | `base_url` | `str` | Override the API base URL. Default `https://api.ramenai.dev`. |
 | `timeout` | `float` | HTTP timeout in seconds. Default `30.0`. |
 | `fail_closed` | `bool` | Treat firewall errors as a BLOCK. Default `True`. |

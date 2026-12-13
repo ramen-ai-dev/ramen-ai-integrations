@@ -16,7 +16,7 @@ Signature: ``(ctx: RunContext[T], **args_dict) -> None``.  This is the correct
 interception point: the validator sees the real, typed call arguments and can
 halt execution by raising.
 
-This module uses ``args_validator``.  The ramen-ai evaluation payload is built
+This module uses ``args_validator``.  The ramen ai evaluation payload is built
 from ``ctx.tool_name`` (the tool being called) plus the full ``args_dict`` so
 the evaluator has maximum context.
 
@@ -78,7 +78,7 @@ def ramen_firewall(
 ) -> Any:
     """
     Return an ``args_validator`` function that intercepts PydanticAI tool calls
-    and evaluates them against the ramen-ai L2 Semantic Firewall.
+    and evaluates them against the ramen ai pre-execution semantic firewall.
 
     The returned function matches PydanticAI's ``ArgsValidatorFunc`` type alias
     and can be passed directly to ``@agent.tool(args_validator=...)`` or
@@ -87,7 +87,7 @@ def ramen_firewall(
     Parameters
     ----------
     api_key:
-        ramen-ai bearer token (``ramen_ak_...``).  Load from the environment.
+        ramen ai bearer token (``ramen_ak_...``).  Load from the environment.
         Pass this or *client*, not both.
     client:
         An existing :class:`ramen_ai.RamenClient`, or the keyless trial client
@@ -103,9 +103,9 @@ def ramen_firewall(
         must be non-empty.
     provider_key:
         BYOK — your LLM provider API key (OpenAI, Anthropic, etc.).  Required
-        on the Free tier; forwarded as ``X-Provider-Key``.
+        on Evaluation Access; forwarded as ``X-Provider-Key``.
     base_url:
-        Override the ramen-ai API base URL (for staging / local testing).
+        Override the ramen ai API base URL (for staging / local testing).
     timeout:
         HTTP request timeout in seconds (default: 30).
     require_receipt_verified:
@@ -174,7 +174,7 @@ def ramen_firewall(
     _provider_name: str | None = provider_name
 
     async def _args_validator(ctx: RunContext[Any], **args_dict: Any) -> None:
-        """ramen-ai firewall args_validator — intercepts the tool call pre-execution."""
+        """ramen ai firewall args_validator — intercepts the tool call pre-execution."""
         # ctx.tool_name is set by PydanticAI's run context at call time.
         tool_name: str = ctx.tool_name or "unknown_tool"
 
@@ -183,7 +183,7 @@ def ramen_firewall(
         payload_json = json.dumps(payload, ensure_ascii=False)
 
         logger.debug(
-            "ramen-ai: evaluating tool call '%s' (run_id=%s)", tool_name, ctx.run_id
+            "ramen ai: evaluating tool call '%s' (run_id=%s)", tool_name, ctx.run_id
         )
 
         try:
@@ -209,7 +209,7 @@ def ramen_firewall(
         except Exception as exc:
             # Fail-closed: any infrastructure failure is treated as a BLOCK.
             logger.error(
-                "ramen-ai: evaluation request failed for tool '%s' — "
+                "ramen ai: evaluation request failed for tool '%s' — "
                 "treating as BLOCKED (fail-closed). Error: %s",
                 tool_name,
                 exc,
@@ -217,7 +217,7 @@ def ramen_firewall(
             safety_exc = RamenSafetyException(
                 tool_name=tool_name,
                 steering=(
-                    "ramen-ai evaluation could not complete. "
+                    "ramen ai evaluation could not complete. "
                     "The tool call has been halted (fail-closed). "
                     f"Underlying error: {exc}"
                 ),
@@ -248,7 +248,7 @@ def ramen_firewall(
                 else "[BLOCKED] unverifiable receipt (fail-closed on evidence)"
             )
             logger.warning(
-                "ramen-ai: %s for tool '%s'. Anchors: %s. Steering: %s. "
+                "ramen ai: %s for tool '%s'. Anchors: %s. Steering: %s. "
                 "Receipt verified: %s.",
                 reason,
                 tool_name,
@@ -264,7 +264,7 @@ def ramen_firewall(
             )
 
         logger.info(
-            "ramen-ai: ALLOWED tool '%s' (receipt_verified=%s).",
+            "ramen ai: ALLOWED tool '%s' (receipt_verified=%s).",
             tool_name,
             receipt_verified,
         )

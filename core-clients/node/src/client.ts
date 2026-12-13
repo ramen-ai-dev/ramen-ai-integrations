@@ -1,5 +1,5 @@
 /**
- * RamenClient — Promise-based HTTP client for the ramen-ai PaaS evaluation
+ * RamenClient — Promise-based HTTP client for the ramen ai PaaS evaluation
  * API, built on the global `fetch`.
  *
  * It calls `POST /api/v1/paas/evaluate`, verifies the V5 receipt locally,
@@ -33,11 +33,11 @@ export interface RamenClientOptions {
   /**
    * BYOK (Bring Your Own Key) — LLM provider API key.
    *
-   * Required on the Starter and Professional tiers, where the ramen-ai backend
+   * Required on Evaluation Access, where the ramen ai backend
    * performs LLM inference using the caller's own provider key rather than a
    * platform-managed key. When present, the value is forwarded as the
    * `X-Provider-Key` HTTP header on every evaluation request. Omit on
-   * Enterprise tiers where managed keys are provisioned server-side.
+   * Enterprise & Foundry, where managed keys are provisioned server-side.
    *
    * Store this value in an environment variable or secret store — never
    * hard-code it. Example: `providerKey: process.env.OPENAI_API_KEY`
@@ -51,7 +51,7 @@ export interface RamenClientOptions {
    * `"synthetic"` | `"hyperbolic"`.
    *
    * When omitted the backend defaults to `openai`. Has no effect when
-   * `providerKey` is absent (managed-inference tiers ignore this header).
+   * `providerKey` is absent (managed-inference accounts ignore this header).
    *
    * Example: `providerName: "anthropic"` paired with an Anthropic `sk-ant-…`
    * key in `providerKey`.
@@ -175,11 +175,11 @@ export class RamenClient {
         "Content-Type": "application/json",
       };
       // BYOK: forward the caller's LLM provider key when present.
-      // Required on Starter/Professional tiers; omit on Enterprise.
+      // Required on Evaluation Access; omit on Enterprise & Foundry.
       if (this.providerKey) {
         headers["X-Provider-Key"] = this.providerKey;
         // Optionally select the target provider (default: openai).
-        // Only meaningful alongside a providerKey; ignored on managed tiers.
+        // Only meaningful alongside a providerKey; ignored on managed-inference accounts.
         if (this.providerName) headers["X-Provider"] = this.providerName;
       }
 

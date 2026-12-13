@@ -1,11 +1,11 @@
-"""Custom exceptions for the ramen-ai PydanticAI integration."""
+"""Custom exceptions for the ramen ai PydanticAI integration."""
 
 from __future__ import annotations
 
 
 class RamenSafetyException(RuntimeError):
     """
-    Raised by a ramen-ai ``args_validator`` function when the firewall returns
+    Raised by a ramen ai ``args_validator`` function when the firewall returns
     a BLOCKED verdict for a tool call.
 
     Inherits from ``RuntimeError`` (not PydanticAI's ``ModelRetry``) so the
@@ -19,7 +19,7 @@ class RamenSafetyException(RuntimeError):
         The name of the tool that was blocked.
     steering:
         The deterministic, agent-facing recovery instruction returned by the
-        ramen-ai API.  ``None`` if the API did not supply one.
+        ramen ai API.  ``None`` if the API did not supply one.
     receipt_verified:
         Whether the V5 Ed25519 receipt was successfully verified locally.
     statutory_anchors:
@@ -42,7 +42,7 @@ class RamenSafetyException(RuntimeError):
 
         anchors_str = ", ".join(statutory_anchors) if statutory_anchors else "none reported"
         super().__init__(
-            f"[BLOCKED] tool '{tool_name}' halted by ramen-ai firewall. "
+            f"[BLOCKED] tool '{tool_name}' halted by ramen ai firewall. "
             f"Statutory anchors: {anchors_str}. "
             f"Steering: {steering or '(none)'}. "
             f"Receipt verified (Ed25519): {receipt_verified}."

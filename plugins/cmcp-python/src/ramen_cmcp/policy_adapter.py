@@ -1,4 +1,4 @@
-"""policy_adapter — ramen-ai policy enforcement at the cMCP tool-call boundary.
+"""policy_adapter — ramen ai policy enforcement at the cMCP tool-call boundary.
 
 Usage in a cMCP-compatible gateway:
 
@@ -41,7 +41,7 @@ cMCP tool-call payload shape (JSON-RPC 2.0 extension):
     }
 
 The adapter serialises ``params.name`` + ``params.arguments`` as the
-``input_text`` submitted to the ramen-ai API.  The ``_cmcp`` extension fields
+``input_text`` submitted to the ramen ai API.  The ``_cmcp`` extension fields
 are forwarded as ``context`` metadata for audit logging.
 
 Allow/deny decision structure returned to the gateway:
@@ -78,7 +78,7 @@ class AdapterDecision:
     """Allow or deny decision returned by :class:`RamenCmcpAdapter`."""
 
     allowed: bool
-    """``True`` if the ramen-ai API verdict permits the tool call."""
+    """``True`` if the ramen ai API verdict permits the tool call."""
 
     deny_message: str | None = None
     """Human-readable denial reason (steering text).  ``None`` when allowed."""
@@ -103,12 +103,12 @@ class AdapterDecision:
 
 
 class RamenCmcpAdapter:
-    """Intercept a cMCP tool-call payload and enforce ramen-ai policy before
+    """Intercept a cMCP tool-call payload and enforce ramen ai policy before
     the call reaches the downstream MCP server.
 
     Args:
         api_key:
-            ramen-ai platform bearer token (``ramen_ak_...``).
+            ramen ai platform bearer token (``ramen_ak_...``).
             Load from ``RAMEN_API_KEY``; never hard-code. Pass this or
             *client*, not both. ``RAMEN_API_KEY`` is read only when neither
             is given.
@@ -120,13 +120,13 @@ class RamenCmcpAdapter:
             ignores ``OPENAI_API_KEY``. The adapter does not close a client it
             was given; *base_url* and *timeout* then belong to that client.
         bundle_ids:
-            One or more ramen-ai bundle slugs to evaluate against.
+            One or more ramen ai bundle slugs to evaluate against.
             Mutually exclusive with ``policy_ids``; both may be supplied.
         policy_ids:
             Explicit policy UUIDs.  Optional alongside ``bundle_ids``.
         provider_key:
             BYOK — forwarded as ``X-Provider-Key``.
-            Required on the Free tier.
+            Required on Evaluation Access.
         provider_name:
             BYOK — provider routing hint.  Defaults to ``"openai"``.
         base_url:
@@ -188,7 +188,7 @@ class RamenCmcpAdapter:
     # ── public ────────────────────────────────────────────────────────────────
 
     def evaluate(self, tool_call_payload: dict[str, Any]) -> AdapterDecision:
-        """Evaluate a cMCP JSON-RPC tool-call payload against ramen-ai policy.
+        """Evaluate a cMCP JSON-RPC tool-call payload against ramen ai policy.
 
         Args:
             tool_call_payload:
@@ -200,7 +200,7 @@ class RamenCmcpAdapter:
             :class:`AdapterDecision` with ``allowed=True`` or ``allowed=False``.
 
         Raises:
-            httpx.HTTPStatusError: on 4xx/5xx responses from the ramen-ai API.
+            httpx.HTTPStatusError: on 4xx/5xx responses from the ramen ai API.
             ValueError: if the payload is missing ``params.name``.
         """
         input_text, context = self._extract(tool_call_payload)
@@ -226,7 +226,7 @@ class RamenCmcpAdapter:
 
         deny_message: str | None = None
         if not allowed:
-            steering = result.get("steering") or "ramen-ai policy denied this tool call."
+            steering = result.get("steering") or "ramen ai policy denied this tool call."
             deny_message = f"[DENIED] {steering}"
 
         return AdapterDecision(

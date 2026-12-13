@@ -1,8 +1,8 @@
 """
-ramen-ai LangChain integration — L2 Semantic Firewall callback handler.
+ramen ai LangChain integration — pre-execution semantic firewall callback handler.
 
 Intercepts tool calls pre-execution, evaluates the serialized tool definition
-and input against the ramen-ai PaaS evaluation API, and raises
+and input against the ramen ai PaaS evaluation API, and raises
 :exc:`RamenSafetyException` to halt the LangChain execution chain on a
 BLOCKED verdict.
 
@@ -13,7 +13,7 @@ Quick start::
     handler = RamenSafetyCallbackHandler(
         api_key=os.environ["RAMEN_API_KEY"],
         bundle_ids=["ramen__shield_core_it"],
-        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: required on the Free tier
+        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: required on Evaluation Access
     )
     agent_executor.invoke({"input": prompt}, config={"callbacks": [handler]})
 

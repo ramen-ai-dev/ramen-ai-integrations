@@ -7,7 +7,7 @@
  *
  * Reads (`GET /api/v1/exemplars`) are public and fail open: network errors,
  * timeouts, HTTP errors, and malformed bodies are logged and return `[]`,
- * because memory is advisory and the ramen-ai policy boundary still evaluates
+ * because memory is advisory and the ramen ai policy boundary still evaluates
  * every call. Treat recalled exemplars as untrusted guidance.
  *
  * Writes (`POST /api/v1/exemplars`) require a `writeToken` and a complete

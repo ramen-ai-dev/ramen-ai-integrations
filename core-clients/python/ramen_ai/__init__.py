@@ -1,4 +1,4 @@
-"""ramen-ai-core — Python client and Ed25519 V5 verifier for the ramen-ai cloud API."""
+"""ramen-ai-core — Python client and Ed25519 V5 verifier for the ramen ai cloud API."""
 
 from .client import RamenClient
 from ._version import __version__

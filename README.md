@@ -1,7 +1,7 @@
-# ramen-ai Integrations
+# ramen ai Integrations
 
 <p align="center">
-  <img src="assets/ramen-logo.png" alt="ramen-ai" width="120"/>
+  <img src="assets/ramen-logo.png" alt="ramen ai" width="120"/>
 </p>
 
 <p align="center"><strong>The deterministic execution boundary for AI agents.</strong></p>
@@ -79,7 +79,7 @@ semantic intent, intercepted the unauthorized financial transfer, and blocked
 it pre-execution, issuing a verified Ed25519 receipt.
 
 <p align="center">
-  <img src="assets/grok-bankr.png" alt="ramen-ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
+  <img src="assets/grok-bankr.png" alt="ramen ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
 </p>
 
 ---
@@ -110,20 +110,20 @@ with an API key never falls back to the trial. The `langchain-python`,
 `RamenClient.trial()` in place of an API key, and `mlflow-python` accepts it for
 local experiments. `github-action` and the example applications need an API key.
 ### Authenticated evaluation
-Authenticated evaluation needs an API key. The **Free** tier includes unmetered
-preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
-Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
-**Enterprise** adds the high-consequence vertical bundles. Mint your key at:
+Authenticated evaluation needs an API key. ramen ai offers two commercial tracks: **Evaluation Access** (a keyless
+public trial and a free BYOK API key) and **Enterprise & Foundry** (custom
+contracted throughput and managed inference). Get an evaluation key, or
+contact us about Enterprise & Foundry, at:
 
 ### [https://ramenai.dev/pricing](https://ramenai.dev/pricing)
 
 ### BYOK — Bring Your Own Key
 
-The Free tier uses your own LLM provider key for inference. You need two keys:
+Evaluation Access uses your own LLM provider key for inference. You need two keys:
 
 | Key | Purpose | Where to get it |
 |---|---|---|
-| `RAMEN_API_KEY` | Authenticates you to the ramen-ai platform | [ramenai.dev/pricing](https://ramenai.dev/pricing) |
+| `RAMEN_API_KEY` | Authenticates you to the ramen ai platform | [ramenai.dev/pricing](https://ramenai.dev/pricing) |
 | `OPENAI_API_KEY` (or Anthropic equivalent) | Forwarded as `X-Provider-Key` for LLM inference | Your provider's developer portal |
 
 ```bash
@@ -131,7 +131,7 @@ export RAMEN_API_KEY=ramen_ak_...
 export OPENAI_API_KEY=sk-...        # or ANTHROPIC_API_KEY, etc.
 ```
 
-**Professional** and **Enterprise** use managed inference — omit `providerKey`
+**Enterprise & Foundry** accounts use managed inference — omit `providerKey`
 entirely.
 
 ---
@@ -172,7 +172,7 @@ Receipts are verified locally against the published public key: no trust in
 the API server is required.
 
 ```
-Your agent  →  ramen-ai middleware  →  POST /api/v1/paas/evaluate
+Your agent  →  ramen ai middleware  →  POST /api/v1/paas/evaluate
                                               ↓
                                      Verdict + Ed25519 receipt
                                               ↓
@@ -191,7 +191,7 @@ slug activates multiple coordinated policies across a threat domain. For
 **surgical, single-domain statutory auditing**, pass specific `policy_ids`
 directly to route to exactly one policy without other classifiers interfering.
 
-The Free tier includes the **Core IT Security** bundle:
+Evaluation Access includes the **Core IT Security** bundle:
 
 | Bundle slug | Coverage |
 |---|---|
@@ -203,7 +203,7 @@ The Free tier includes the **Core IT Security** bundle:
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility and exclusion: coverage dates, exclusion clauses, verified inspection evidence, scheduled limits |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability: verified, current evidence tokens before regulated records are submitted or routed |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The keyless trial accepts all seven bundles.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are available on Enterprise & Foundry for authenticated evaluation. The keyless trial accepts all seven bundles.
 
 Full bundle and policy reference: [https://ramenai.dev/pricing](https://ramenai.dev/pricing)
 

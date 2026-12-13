@@ -1,14 +1,14 @@
-# ramen-ai PydanticAI Integration
+# ramen ai PydanticAI Integration
 
 <p align="center">
-  <img src="../../assets/ramen-logo.png" alt="ramen-ai" width="100"/>
+  <img src="../../assets/ramen-logo.png" alt="ramen ai" width="100"/>
 </p>
 
 
-An L2 Semantic Firewall middleware for [PydanticAI](https://ai.pydantic.dev/).
+A pre-execution semantic firewall middleware for [PydanticAI](https://ai.pydantic.dev/).
 Intercepts agent tool calls pre-execution via PydanticAI's native
 `args_validator` hook, evaluates the tool name and resolved arguments against
-the ramen-ai PaaS evaluation API, and halts the agent run by raising
+the ramen ai PaaS evaluation API, and halts the agent run by raising
 `RamenSafetyException` on a `[BLOCKED]` verdict. Every evaluation is backed by
 a locally-verified V5 Ed25519 cryptographic receipt.
 
@@ -70,16 +70,16 @@ semantic intent, intercepted the unauthorized financial transfer, and blocked
 it pre-execution, issuing a verified Ed25519 receipt.
 
 <p align="center">
-  <img src="../../assets/grok-bankr.png" alt="ramen-ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
+  <img src="../../assets/grok-bankr.png" alt="ramen ai intercepting the Grok/Bankr Morse-code heist pre-execution" width="720"/>
 </p>
 
 ---
 
 ## API Key
-Authenticated evaluation needs an API key. The **Free** tier includes unmetered
-preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
-Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
-**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
+Authenticated evaluation needs an API key. ramen ai offers two commercial tracks: **Evaluation Access** (a keyless
+public trial and a free BYOK API key) and **Enterprise & Foundry** (custom
+contracted throughput and managed inference). Get an evaluation key, or
+contact us about Enterprise & Foundry, at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 To try the integration first without an account, see
 [Keyless trial](#keyless-trial).
@@ -108,7 +108,7 @@ from ramen_pydantic import ramen_firewall, RamenSafetyException
 firewall = ramen_firewall(
     api_key=os.environ["RAMEN_API_KEY"],
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on the Free tier. Omit on Professional or Enterprise.
+    # BYOK: required on Evaluation Access. Omit on Enterprise & Foundry.
     provider_key=os.environ.get("OPENAI_API_KEY"),
 )
 
@@ -133,17 +133,17 @@ asyncio.run(main())
 
 ### BYOK (Bring Your Own Key)
 
-The Free tier requires your own LLM provider key (OpenAI, Anthropic, etc.).
+Evaluation Access requires your own LLM provider key (OpenAI, Anthropic, etc.).
 Pass it as `provider_key` — forwarded as the `X-Provider-Key` header on every
 evaluation request. Without it the API returns `402 Payment Required` on the
-Free tier.
+Evaluation Access.
 
 ```bash
 export RAMEN_API_KEY=ramen_ak_...
 export OPENAI_API_KEY=sk-...
 ```
 
-Professional and Enterprise use managed inference — omit `provider_key` entirely.
+Enterprise & Foundry accounts use managed inference — omit `provider_key` entirely.
 
 ### Keyless trial
 
@@ -195,7 +195,7 @@ PydanticAI Agent
 args_validator(ctx, **args_dict)              ← ramen_firewall() hook
   │
   ├── Build payload: {tool_name, args_dict}
-  ├── POST /api/v1/paas/evaluate  →  ramen-ai firewall
+  ├── POST /api/v1/paas/evaluate  →  ramen ai firewall
   ├── Verify V5 Ed25519 receipt locally
   │
   ├── ALLOWED  →  return None (tool._run() proceeds)
@@ -221,7 +221,7 @@ PydanticAI's `ArgsValidatorFunc` type alias.
 | `client` | `RamenClient` or `RamenTrialClient` | one of | An existing client, or `RamenClient.trial()` for the keyless trial. |
 | `bundle_ids` | `list[str]` | one of | Bundle slugs to evaluate against. |
 | `policy_ids` | `list[str]` | one of | Explicit policy UUIDs. |
-| `provider_key` | `str` | Free tier | LLM provider key forwarded as `X-Provider-Key`. Not accepted with the trial client. |
+| `provider_key` | `str` | Evaluation Access | LLM provider key forwarded as `X-Provider-Key`. Not accepted with the trial client. |
 | `base_url` | `str` | no | Override the API base URL. |
 | `timeout` | `float` | no | Request timeout in seconds (default `30.0`). |
 | `require_receipt_verified` | `bool` | no | When `True` (default), an ALLOWED verdict with an unverifiable receipt is escalated to a BLOCK. |
@@ -281,4 +281,4 @@ two end-to-end integration tests through a real PydanticAI `TestModel` agent run
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility, exclusion clauses and verified evidence |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The keyless trial accepts all seven bundles.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are available on Enterprise & Foundry for authenticated evaluation. The keyless trial accepts all seven bundles.

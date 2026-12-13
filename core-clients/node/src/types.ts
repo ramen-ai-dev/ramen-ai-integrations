@@ -1,5 +1,5 @@
 /**
- * Shared types for the ramen-ai Node core client.
+ * Shared types for the ramen ai Node core client.
  *
  * These mirror the V5 Evaluation API contract
  * (`POST /api/v1/paas/evaluate`). Field order and names match the backend

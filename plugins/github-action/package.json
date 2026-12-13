@@ -1,7 +1,7 @@
 {
   "name": "@ramen-ai/github-action",
   "version": "0.1.0",
-  "description": "GitHub Action that scans pull request diffs for prompt/policy-relevant text changes, evaluates them against the ramen-ai PaaS API, and fails the CI build (with a cryptographically-receipted PR comment) on a BLOCKED verdict.",
+  "description": "GitHub Action that scans pull request diffs for prompt/policy-relevant text changes, evaluates them against the ramen ai PaaS API, and fails the CI build (with a cryptographically-receipted PR comment) on a BLOCKED verdict.",
   "license": "UNLICENSED",
   "private": true,
   "main": "dist/index.js",

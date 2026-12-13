@@ -1,6 +1,6 @@
 # Enterprise Compliance Auditor
 
-A synthetic enterprise-security demonstration of concurrent ramen-ai compliance evaluation, locally verified Ed25519 receipts, audit evidence generation, and a live CISO-facing threat dashboard.
+A synthetic enterprise-security demonstration of concurrent ramen ai compliance evaluation, locally verified Ed25519 receipts, audit evidence generation, and a live CISO-facing threat dashboard.
 
 This directory contains two related workflows:
 
@@ -11,9 +11,9 @@ Both workflows use the public `ramen-ai-core` Python SDK. They do not construct 
 
 ## API Key
 
-A live run requires a ramen ai API key. Account and tier information is available at [ramenai.dev/pricing](https://ramenai.dev/pricing). The keyless public trial does not apply here: it takes one bundle per request and no policy ids.
+A live run requires a ramen ai API key. Account and commercial-track information is available at [ramenai.dev/pricing](https://ramenai.dev/pricing). The keyless public trial does not apply here: it takes one bundle per request and no policy ids.
 
-The CISO dashboard submits **200 live evaluations through five concurrent workers by default**. These live-demonstration defaults reduce the likelihood of `429 Too Many Requests` responses from upstream LLM providers. Confirm account quota, rate limits, and provider configuration before increasing them. Both scripts support optional OpenAI BYOK: a non-empty `OPENAI_API_KEY` is forwarded per request as the provider credential. Leave it blank for Professional or Enterprise accounts, which use managed inference.
+The CISO dashboard submits **200 live evaluations through five concurrent workers by default**. These live-demonstration defaults reduce the likelihood of `429 Too Many Requests` responses from upstream LLM providers. Confirm account quota, rate limits, and provider configuration before increasing them. Both scripts support optional OpenAI BYOK: a non-empty `OPENAI_API_KEY` is forwarded per request as the provider credential. Leave it blank for Enterprise & Foundry accounts, which use managed inference.
 
 Never commit `.env`, API keys, provider credentials, receipts, or customer log data.
 
@@ -73,7 +73,7 @@ Open `.env` and set local credentials and policy configuration. The template gro
 ```dotenv
 # API keys
 RAMEN_API_KEY="ramen_ak_..."
-# Required on the Free tier (BYOK); leave blank on Professional or Enterprise.
+# Required on Evaluation Access (BYOK); leave blank on Enterprise & Foundry.
 OPENAI_API_KEY=""
 
 # Policy scope
@@ -95,7 +95,7 @@ Configuration behavior differs slightly between the two workflows:
 | `CISO_MAX_WORKERS` | Not used | Optional; defaults to `5`, valid range `1`–`128` |
 | `CISO_MAX_EVALUATIONS` | Not used | Optional; defaults to `200`, valid range `1`–`1,000` |
 
-When `OPENAI_API_KEY` contains a usable key, each SDK call sends it as per-request OpenAI BYOK credentials. When it is absent, blank, or still set to the legacy `sk-...` placeholder, both provider parameters are omitted so Professional and Enterprise accounts retain managed inference.
+When `OPENAI_API_KEY` contains a usable key, each SDK call sends it as per-request OpenAI BYOK credentials. When it is absent, blank, or still set to the legacy `sk-...` placeholder, both provider parameters are omitted so Enterprise & Foundry accounts retain managed inference.
 
 When `RAMEN_POLICY_UUID` is set, the dashboard evaluates against that configured proxy policy. When it is absent or still contains `<YOUR_POLICY_UUID>`, the dashboard evaluates against `ramen__shield_core_it`.
 
@@ -189,7 +189,7 @@ The scripts preserve row-level failures instead of silently discarding them. Com
 | Symptom | Likely cause |
 |---|---|
 | `401 Unauthorized` | Invalid or expired `RAMEN_API_KEY` |
-| `402 Payment Required` | A Free-tier run omitted a usable `OPENAI_API_KEY`; Professional and Enterprise accounts intentionally leave it blank |
+| `402 Payment Required` | An Evaluation Access run omitted a usable `OPENAI_API_KEY`; Enterprise & Foundry accounts intentionally leave it blank |
 | `429 Too Many Requests` | Upstream LLM-provider, ramen account, proxy, or gateway rate limit was exceeded |
 | Receipt absent or unverified | Signing alert, unknown key ID, invalid signature, binding mismatch, or non-V5 receipt |
 | Corpus validation failure | Missing, malformed, duplicate, or incorrectly counted JSONL records |

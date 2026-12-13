@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ramen-ai-pydantic"
 version = "0.1.0"
-description = "ramen-ai L2 Semantic Firewall — PydanticAI args_validator middleware. Intercepts tool calls pre-execution and halts the agent on a BLOCKED compliance verdict."
+description = "ramen ai pre-execution semantic firewall — PydanticAI args_validator middleware. Intercepts tool calls pre-execution and halts the agent on a BLOCKED compliance verdict."
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
 dependencies = [

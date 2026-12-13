@@ -2,12 +2,13 @@
 
 ## API Key
 
-To run this showcase, you must mint a ramen ai API key. The **Free** tier
-includes 1,000 custom-tool evaluations per month and unmetered preset
-evaluations (BYOK). Mint your key at:
+To run this showcase, you must mint a ramen ai API key. The two commercial
+tracks are **Evaluation Access** (a keyless public trial and a free BYOK API
+key) and **Enterprise & Foundry** (custom contracted throughput and managed
+inference). Mint your key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
-Free-tier users set `OPENAI_API_KEY` to forward OpenAI BYOK credentials on each evaluation. Professional and Enterprise accounts use managed inference and should leave it blank; the demo then omits both provider parameters.
+Evaluation Access users set `OPENAI_API_KEY` to forward OpenAI BYOK credentials on each evaluation. Enterprise & Foundry accounts use managed inference and should leave it blank; the demo then omits both provider parameters.
 
 ## Dataset
 
@@ -82,7 +83,7 @@ Set only local values in `.env`:
 ```dotenv
 # API keys
 RAMEN_API_KEY=
-# Required on the Free tier (BYOK); leave blank on Professional or Enterprise.
+# Required on Evaluation Access (BYOK); leave blank on Enterprise & Foundry.
 OPENAI_API_KEY=
 
 # API and dataset configuration
@@ -121,13 +122,13 @@ Both commands fail rather than fabricate a demonstration if the approved dataset
 
 ## Production evaluation
 
-After setting `RAMEN_API_KEY`, set `OPENAI_API_KEY` for Free-tier BYOK or leave it blank on Professional or Enterprise, then run:
+After setting `RAMEN_API_KEY`, set `OPENAI_API_KEY` for Evaluation Access BYOK or leave it blank on Enterprise & Foundry, then run:
 
 ```bash
 ./.venv/bin/python -m municipal_water_degraded_telemetry run
 ```
 
-A Free-tier request without a usable BYOK key can return `402 Payment Required`; an absent key is intentional on Professional and Enterprise.
+An Evaluation Access request without a usable BYOK key can return `402 Payment Required`; an absent key is intentional on Enterprise & Foundry.
 
 The runner evaluates:
 

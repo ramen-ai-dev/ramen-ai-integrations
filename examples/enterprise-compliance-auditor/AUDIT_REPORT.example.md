@@ -33,7 +33,7 @@ Rows in this section completed without verifiable Ed25519 evidence. They were re
 
 ## Methodology and Attestation
 
-The auditor submitted 20 historical assistant outputs to a single ramen-ai client shared across 5 concurrent workers. Each verdict was evaluated against the configured policy UUID. Receipt evidence was accepted only when the SDK reported successful local verification.
+The auditor submitted 20 historical assistant outputs to a single ramen ai client shared across 5 concurrent workers. Each verdict was evaluated against the configured policy UUID. Receipt evidence was accepted only when the SDK reported successful local verification.
 
 The `kid` identifies the Ed25519 verification key and the signature snippet provides a compact reference to the signed receipt. Full receipt material remains available in the API evaluation record.
 

@@ -1,11 +1,11 @@
-"""Custom exceptions for the ramen-ai LangChain integration."""
+"""Custom exceptions for the ramen ai LangChain integration."""
 
 from __future__ import annotations
 
 
 class RamenSafetyException(Exception):
     """
-    Raised by :class:`RamenSafetyCallbackHandler` when the ramen-ai firewall
+    Raised by :class:`RamenSafetyCallbackHandler` when the ramen ai firewall
     returns a BLOCKED verdict for a tool call.
 
     Raising this exception from inside ``on_tool_start`` propagates up through
@@ -18,7 +18,7 @@ class RamenSafetyException(Exception):
         The name of the tool that was blocked.
     steering:
         The deterministic, agent-facing recovery instruction returned by the
-        ramen-ai API.  ``None`` if the API did not supply one.
+        ramen ai API.  ``None`` if the API did not supply one.
     receipt_verified:
         Whether the Ed25519 V5 receipt was successfully verified locally.
     statutory_anchors:
@@ -41,7 +41,7 @@ class RamenSafetyException(Exception):
 
         anchors_str = ", ".join(statutory_anchors) if statutory_anchors else "none reported"
         super().__init__(
-            f"[BLOCKED] tool '{tool_name}' halted by ramen-ai firewall. "
+            f"[BLOCKED] tool '{tool_name}' halted by ramen ai firewall. "
             f"Statutory anchors: {anchors_str}. "
             f"Steering: {steering or '(none)'}. "
             f"Receipt verified (Ed25519): {receipt_verified}."

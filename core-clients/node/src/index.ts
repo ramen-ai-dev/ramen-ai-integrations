@@ -1,8 +1,8 @@
 /**
  * @ramen-ai/node-core
  *
- * Agnostic Node.js core client for the ramen-ai PaaS evaluation API. Reusable
- * SDK shared across ramen-ai integrations (AGT middleware, GitHub Action, etc).
+ * Agnostic Node.js core client for the ramen ai PaaS evaluation API. Reusable
+ * SDK shared across ramen ai integrations (AGT middleware, GitHub Action, etc).
  *
  * Public surface:
  *   - RamenClient     — HTTP client for POST /api/v1/paas/evaluate

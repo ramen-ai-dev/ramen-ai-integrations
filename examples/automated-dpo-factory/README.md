@@ -23,7 +23,7 @@ Changing to another comparison demo should require replacing the two files in `d
 - Live requests are same-origin and body-size limited. The Worker does not create sessions, parse cookies, or persist application state.
 - DPO records are derived only from live terminal attempt metadata and held only in React memory. Download uses a transient browser Blob; there is no backend persistence.
 - The Worker uses `@ramen-ai/node-core` to call the fixed `https://api.ramenai.dev/api/v1/generate/governed` endpoint with `exposeHealingTrail: true`; there is no offline generation path.
-- The ramen ai backend automatically rate-limits requests according to the tier of the supplied `RAMEN_API_KEY`. Because that enforcement already occurs at the governed API boundary, this public template does not add frontend bot challenges, browser sessions, cookies, or a second Cloudflare rate limiter.
+- The ramen ai backend automatically rate-limits requests according to the entitlements of the supplied `RAMEN_API_KEY`. Because that enforcement already occurs at the governed API boundary, this public template does not add frontend bot challenges, browser sessions, cookies, or a second Cloudflare rate limiter.
 
 This intentionally keeps onboarding stateless: React calls the same-origin Worker, the Worker injects server-side credentials, and governed SSE streams back to React.
 
@@ -65,7 +65,7 @@ Open the URL printed by Wrangler. `npm run dev` performs a production build firs
 
 ## Cloudflare deployment
 
-Review `wrangler.jsonc`, especially the Worker name. The template needs only the static-assets binding declared there; ramen ai applies API-key-tier rate limits at its backend.
+Review `wrangler.jsonc`, especially the Worker name. The template needs only the static-assets binding declared there; ramen ai applies per-key rate limits at its backend.
 
 Create production secrets without placing values in source files:
 

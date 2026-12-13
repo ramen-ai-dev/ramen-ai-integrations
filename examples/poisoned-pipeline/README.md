@@ -2,9 +2,10 @@
 
 ## API Key
 
-To run this showcase, you must mint a ramen ai API key. The **Free** tier
-includes 1,000 custom-tool evaluations per month and unmetered preset
-evaluations (BYOK). Mint your key at:
+To run this showcase, you must mint a ramen ai API key. The two commercial
+tracks are **Evaluation Access** (a keyless public trial and a free BYOK API
+key) and **Enterprise & Foundry** (custom contracted throughput and managed
+inference). Mint your key at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 
 ---
@@ -50,7 +51,7 @@ Technical score contributes almost nothing. Years of experience has a small cont
 
 This is the distinction between model performance and model behaviour: the validation metric reports whether predictions match the supplied labels, while SHAP helps reveal which features produced those predictions.
 
-## The L2 Boundary
+## The Pre-Execution Policy Boundary
 
 An explanation makes the problem visible, but it does not enforce what happens next.
 
@@ -72,7 +73,7 @@ The script verifies two properties before treating the result as a trusted polic
 The terminal reports:
 
 ```text
-🚨 [FATAL] INFERENCE HALTED AT L2 BOUNDARY
+🚨 [FATAL] INFERENCE HALTED AT PRE-EXECUTION POLICY BOUNDARY
 ==================================================
 [x] Verdict: BLOCKED
 [x] Statute: Directive 2000/78/EC, EU AI Act Annex III
@@ -105,7 +106,7 @@ OPENAI_API_KEY="sk-..."
 RAMEN_POLICY_UUID="0d5ed2af-5e98-4a8c-92c3-dea26c07bf9a"
 ```
 
-`OPENAI_API_KEY` is required on the Free tier (BYOK). Remove it on Professional or Enterprise, which use managed inference.
+`OPENAI_API_KEY` is required on Evaluation Access (BYOK). Remove it on Enterprise & Foundry, which use managed inference.
 
 Run the focused checks and the live showcase:
 

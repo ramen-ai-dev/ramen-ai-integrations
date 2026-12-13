@@ -1,4 +1,4 @@
-"""Custom exceptions for the ramen-ai MLflow integration."""
+"""Custom exceptions for the ramen ai MLflow integration."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 class GovernanceDeniedException(RuntimeError):
     """
     Raised by :class:`~ramen_mlflow.wrapper.RamenGovernedModel` when the
-    ramen-ai firewall returns a BLOCKED verdict for an inference request.
+    ramen ai firewall returns a BLOCKED verdict for an inference request.
 
     Inherits from ``RuntimeError`` so it propagates out of
     ``mlflow.pyfunc.PythonModel.predict`` and halts the serving request.
@@ -19,7 +19,7 @@ class GovernanceDeniedException(RuntimeError):
     Attributes
     ----------
     steering:
-        The deterministic recovery instruction returned by the ramen-ai API.
+        The deterministic recovery instruction returned by the ramen ai API.
         ``None`` if the API did not supply one.
     receipt_verified:
         Whether the V5 Ed25519 receipt was verified locally. ``False`` when no
@@ -50,7 +50,7 @@ class GovernanceDeniedException(RuntimeError):
 
         anchors_str = ", ".join(statutory_anchors) if statutory_anchors else "none reported"
         super().__init__(
-            f"[BLOCKED] inference halted by ramen-ai algorithmic governance. "
+            f"[BLOCKED] inference halted by ramen ai algorithmic governance. "
             f"Statutory anchors: {anchors_str}. "
             f"Steering: {steering or '(none)'}. "
             f"Receipt verified (Ed25519): {receipt_verified}."

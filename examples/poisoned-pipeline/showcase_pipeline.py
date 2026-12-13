@@ -56,7 +56,7 @@ def _required_policy_uuid() -> str:
         raise RuntimeError("RAMEN_API_KEY is not configured")
     if provider_key == "sk-...":
         raise RuntimeError(
-            "Replace OPENAI_API_KEY or remove it on Professional or Enterprise (managed inference)"
+            "Replace OPENAI_API_KEY or remove it on Enterprise & Foundry (managed inference)"
         )
     if not policy_uuid or policy_uuid == "<YOUR_POLICY_UUID>":
         raise RuntimeError("RAMEN_POLICY_UUID is not configured")
@@ -76,7 +76,7 @@ def _verified_policy_alert(
     steering = exc.steering or "Not provided"
     return "\n".join(
         [
-            "🚨 [FATAL] INFERENCE HALTED AT L2 BOUNDARY",
+            "🚨 [FATAL] INFERENCE HALTED AT PRE-EXECUTION POLICY BOUNDARY",
             "==================================================",
             "[x] Verdict: BLOCKED",
             f"[x] Statute: {statutes}",

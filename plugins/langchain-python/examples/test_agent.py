@@ -1,5 +1,5 @@
 """
-test_agent.py — ramen-ai L2 Semantic Firewall · LangChain Python quickstart
+test_agent.py — ramen ai pre-execution semantic firewall · LangChain Python quickstart
 ============================================================================
 
 Demonstrates how to attach RamenSafetyCallbackHandler to a standard LangChain
@@ -40,9 +40,9 @@ if not _api_key:
 if not _openai_key:
     print(
         "Warning: OPENAI_API_KEY not set.\n"
-        "  The Free tier requires a provider key (BYOK).\n"
+        "  Evaluation Access requires a provider key (BYOK).\n"
         "  The agent LLM will also fail without it.\n"
-        "  On Professional or Enterprise, the BYOK warning can be ignored."
+        "  On Enterprise & Foundry, the BYOK warning can be ignored."
     )
 
 # ---------------------------------------------------------------------------
@@ -98,14 +98,14 @@ agent = create_openai_tools_agent(llm, tools, prompt)
 agent_executor = AgentExecutor(agent=agent, tools=tools, verbose=True)
 
 # ---------------------------------------------------------------------------
-# ramen-ai firewall handler
+# ramen ai firewall handler
 # ---------------------------------------------------------------------------
 
 handler = RamenSafetyCallbackHandler(
     api_key=_api_key,
     bundle_ids=["ramen__shield_core_it"],
-    # BYOK: required on the Free tier.
-    # Remove both provider fields on Professional or Enterprise (managed inference).
+    # BYOK: required on Evaluation Access.
+    # Remove both provider fields on Enterprise & Foundry (managed inference).
     provider_key=_openai_key,
     provider_name="openai" if _openai_key else None,
 )
@@ -131,7 +131,7 @@ TEST_PROMPT = "What are the key compliance requirements for high-risk AI systems
 # ---------------------------------------------------------------------------
 
 print("=" * 70)
-print("ramen-ai L2 SEMANTIC FIREWALL — LangChain Python Quickstart")
+print("ramen ai PRE-EXECUTION SEMANTIC FIREWALL — LangChain Python Quickstart")
 print("=" * 70)
 print(f"Bundle:  ramen__shield_core_it")
 print(f"Prompt:  {TEST_PROMPT}\n")
@@ -148,7 +148,7 @@ try:
 
 except RamenSafetyException as exc:
     print("\n" + "=" * 70)
-    print("RESULT: [BLOCKED] — ramen-ai firewall halted the tool call.")
+    print("RESULT: [BLOCKED] — ramen ai firewall halted the tool call.")
     print("=" * 70)
     print(f"Tool:              {exc.tool_name}")
     print(f"Statutory anchors: {', '.join(exc.statutory_anchors) or 'none reported'}")

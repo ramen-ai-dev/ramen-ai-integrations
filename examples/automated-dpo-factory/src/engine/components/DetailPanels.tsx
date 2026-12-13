@@ -163,7 +163,7 @@ export function GlassBreakCascade({ result }: { result?: GovernedCompleteData | 
   const pairCount = deniedAttempts.filter((attempt) => attempt.rejected_content).length;
   return (
     <section className="glass-break" aria-labelledby="glass-heading">
-      <div className="section-heading"><div><span className="kicker">L2 interception replay</span><h2 id="glass-heading">{isBlocked ? "Rejected. Steered. Terminal block." : "Rejected. Steered. Chosen."}</h2></div></div>
+      <div className="section-heading"><div><span className="kicker">Pre-execution interception replay</span><h2 id="glass-heading">{isBlocked ? "Rejected. Steered. Terminal block." : "Rejected. Steered. Chosen."}</h2></div></div>
       <div className="glass-cascade" aria-live="polite">
         <div className="glass-step-label"><b>01</b><span>Rejected model output</span></div>
         <article className={`glass-card glass-card--rejected ${glassBroken ? "glass-card--broken" : "glass-card--typing"}`}>

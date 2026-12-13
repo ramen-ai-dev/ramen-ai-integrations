@@ -1,12 +1,12 @@
 # ramen-cmcp-adapter
 
 <p align="center">
-  <img src="../../assets/ramen-logo.png" alt="ramen-ai" width="100"/>
+  <img src="../../assets/ramen-logo.png" alt="ramen ai" width="100"/>
 </p>
 
-cMCP policy adapter and signed TRACE v0.2 Trust Record exporter for the ramen-ai evaluation API.
+cMCP policy adapter and signed TRACE v0.2 Trust Record exporter for the ramen ai evaluation API.
 
-The adapter evaluates MCP tool-call intent with ramen-ai and maps a verified V5 evaluation receipt into the TRACE EAT profile `tag:agentrust-io.com,2026:trace-v0.2`.
+The adapter evaluates MCP tool-call intent with ramen ai and maps a verified V5 evaluation receipt into the TRACE EAT profile `tag:agentrust-io.com,2026:trace-v0.2`.
 
 ---
 
@@ -58,7 +58,7 @@ This integration emits **TRACE Level 0** records only:
 - `runtime.measurement` is the conventional all-zero SHA-256 development measurement.
 - `appraisal.status` is always `none` because no hardware verifier is present.
 - The record is signed with a dedicated Ed25519 key from `TRACE_PRIVATE_KEY_PEM`.
-- The ramen-ai receipt key is used only to verify the upstream V5 receipt and is never reused for TRACE signing.
+- The ramen ai receipt key is used only to verify the upstream V5 receipt and is never reused for TRACE signing.
 - Level 1 hardware-attestation claims are intentionally rejected by the conformance suite.
 
 ## Public API

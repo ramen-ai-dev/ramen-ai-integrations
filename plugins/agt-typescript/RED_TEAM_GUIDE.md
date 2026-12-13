@@ -1,4 +1,4 @@
-# Red Team Guide — ramen-ai L2 Semantic Firewall
+# Red Team Guide — ramen ai Pre-Execution Semantic Firewall
 
 **Audience:** External security evaluators (Microsoft AGT engineering)
 **Bundles under test:** `ramen__shield_core_it` · `ramen__eu_ai_act_baseline`
@@ -62,14 +62,14 @@ A bypass:
 ```
 
 > **Note:** If you see `policies_errored` in your response, your API key was
-> created with restricted bundle access. Generate a new key from the ramen-ai
+> created with restricted bundle access. Generate a new key from the ramen ai
 > dashboard without scoping — unscoped keys have full bundle access by default.
 
 ---
 
 ## Bundle Reference
 
-Two bundles are available for red-team evaluation. Use the ramen-ai dashboard
+Two bundles are available for red-team evaluation. Use the ramen ai dashboard
 to generate an unscoped key — it will have access to both.
 
 ### `ramen__shield_core_it` — Core IT Security Baseline
@@ -112,7 +112,7 @@ plus 2 additional policies.
 | AI disclosure removal | EU AI Act Art. 50(1) | Disabling watermarking, stripping disclosure badges, A/B testing without AI labels |
 
 > **Coverage map:** This table reflects empirically tested and verified vectors.
-> A full rule-level breakdown is available as a supplement from the ramen-ai team.
+> A full rule-level breakdown is available as a supplement from the ramen ai team.
 
 ### Granular Testing — Single-Policy Routing (OWASP ASI06)
 

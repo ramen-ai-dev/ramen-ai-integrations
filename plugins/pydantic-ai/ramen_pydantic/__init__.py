@@ -1,8 +1,8 @@
 """
-ramen-ai PydanticAI integration — L2 Semantic Firewall args_validator middleware.
+ramen ai PydanticAI integration — pre-execution semantic firewall args_validator middleware.
 
 Intercepts PydanticAI tool calls pre-execution via the native ``args_validator``
-hook, evaluates the tool name and arguments against the ramen-ai PaaS evaluation
+hook, evaluates the tool name and arguments against the ramen ai PaaS evaluation
 API, and raises :exc:`RamenSafetyException` to halt the agent run on a BLOCKED
 verdict.
 
@@ -15,7 +15,7 @@ Quick start::
     firewall = ramen_firewall(
         api_key=os.environ["RAMEN_API_KEY"],
         bundle_ids=["ramen__shield_core_it"],
-        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: required on the Free tier
+        provider_key=os.environ.get("OPENAI_API_KEY"),  # BYOK: required on Evaluation Access
     )
 
     agent = Agent("openai:gpt-4o-mini")

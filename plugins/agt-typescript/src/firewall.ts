@@ -1,6 +1,6 @@
 /**
- * RamenFirewall — Microsoft AGT integration for the ramen-ai L2 Semantic
- * Firewall, built on the TypeScript SDK (`@microsoft/agent-governance-sdk`).
+ * RamenFirewall — Microsoft AGT integration for the ramen ai pre-execution semantic
+ * firewall, built on the TypeScript SDK (`@microsoft/agent-governance-sdk`).
  *
  * Integration surface
  * --------------------
@@ -48,7 +48,7 @@ export class GovernanceDenied extends Error {
   readonly failedClosed: boolean;
 
   constructor(steering: string, verdict: ComplianceVerdict, failedClosed = false) {
-    super(steering || "Action denied by ramen-ai firewall");
+    super(steering || "Action denied by ramen ai firewall");
     this.name = "GovernanceDenied";
     this.steering = steering || this.message;
     this.verdict = verdict;
@@ -62,7 +62,7 @@ export class GovernanceDenied extends Error {
    */
   static failClosed(action: string, errorMessage: string): GovernanceDenied {
     const steering =
-      "Action denied: the ramen-ai firewall could not be reached or returned an " +
+      "Action denied: the ramen ai firewall could not be reached or returned an " +
       "error, so the action was blocked (fail-closed). Retry once the firewall is reachable.";
     const verdict: ComplianceVerdict = {
       allowed: false,
@@ -150,7 +150,7 @@ export function extractInputText(context: Record<string, unknown> | undefined): 
 }
 
 /**
- * ramen-ai firewall as an AGT external policy backend.
+ * ramen ai firewall as an AGT external policy backend.
  *
  * Register it with `policyEngine.registerBackend(new RamenFirewallBackend(...))`
  * and evaluate via `policyEngine.evaluateWithBackends(action, context)`.
@@ -201,13 +201,13 @@ export class RamenFirewallBackend implements ExternalPolicyBackend {
       const decision: LegacyPolicyDecision = verdict.allowed ? "allow" : "deny";
       const reason = verdict.allowed
         ? undefined
-        : verdict.steering ?? "Blocked by ramen-ai firewall";
+        : verdict.steering ?? "Blocked by ramen ai firewall";
       return { backend: this.name, decision, reason };
     } catch (err) {
       return {
         backend: this.name,
         decision: "deny",
-        reason: "ramen-ai firewall error (fail-closed)",
+        reason: "ramen ai firewall error (fail-closed)",
         error: (err as Error).message,
       };
     }

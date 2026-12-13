@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ramen-mlflow-guard"
 version = "0.1.0"
-description = "ramen-ai algorithmic governance for MLflow models. Wraps a pyfunc model, evaluates feature arrays for proxy bias and regulatory compliance pre-inference, and halts serving on a BLOCKED verdict."
+description = "ramen ai algorithmic governance for MLflow models. Wraps a pyfunc model, evaluates feature arrays for proxy bias and regulatory compliance pre-inference, and halts serving on a BLOCKED verdict."
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
 dependencies = [

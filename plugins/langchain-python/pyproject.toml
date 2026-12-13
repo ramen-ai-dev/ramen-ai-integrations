@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ramen-ai-langchain"
 version = "0.1.0"
-description = "ramen-ai L2 Semantic Firewall — LangChain callback handler. Intercepts tool calls pre-execution and halts the chain on a BLOCKED compliance verdict."
+description = "ramen ai pre-execution semantic firewall — LangChain callback handler. Intercepts tool calls pre-execution and halts the chain on a BLOCKED compliance verdict."
 requires-python = ">=3.10"
 license = { text = "Proprietary" }
 dependencies = [

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ramen-cmcp-adapter"
 version = "0.1.0"
-description = "cMCP policy adapter and TRACE Trust Record exporter for the ramen-ai evaluation API"
+description = "cMCP policy adapter and TRACE Trust Record exporter for the ramen ai evaluation API"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [

@@ -1,7 +1,7 @@
 /**
- * Stable bundle and policy identifiers for ramen-ai integrations.
+ * Stable bundle and policy identifiers for ramen ai integrations.
  *
- * Bundle membership is resolved by the ramen-ai server: pass `bundleIds` to
+ * Bundle membership is resolved by the ramen ai server: pass `bundleIds` to
  * `RamenClient.evaluateCompliance` and read `policyIds` on the verdict for the
  * authoritative list. The member lists below are a reference snapshot so
  * integrations can document and assert expected coverage; they do not change

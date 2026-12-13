@@ -2,7 +2,7 @@
 ramen_mlflow.wrapper — algorithmic governance for MLflow pyfunc models.
 
 :class:`RamenGovernedModel` is an ``mlflow.pyfunc.PythonModel`` that wraps an
-existing model and interposes a ramen-ai compliance evaluation between the
+existing model and interposes a ramen ai compliance evaluation between the
 inference request and the wrapped model's prediction.
 
 Flow
@@ -13,7 +13,7 @@ Flow
    values are supplied via ``params["shap_values"]`` — or a ``shap_values``
    column is present — they are included so the evaluator can reason about
    *which* features drove the decision, not just their values.
-3. The serialised payload is sent to the ramen-ai evaluation API against the
+3. The serialised payload is sent to the ramen ai evaluation API against the
    configured bundles / policies.
 4. On ALLOWED, the wrapped model's prediction is returned unchanged.
    On BLOCKED, :exc:`GovernanceDeniedException` is raised and the wrapped model
@@ -21,7 +21,7 @@ Flow
 
 Credential handling
 -------------------
-The ramen-ai API key is **never** stored on the instance and never serialised
+The ramen ai API key is **never** stored on the instance and never serialised
 into the MLflow artifact. It is read from ``RAMEN_API_KEY`` in the serving
 environment at call time. The same applies to the BYOK provider key
 (``OPENAI_API_KEY``). Pickling a secret into a model artifact registered in a
@@ -51,18 +51,18 @@ from .exceptions import GovernanceDeniedException
 
 logger = logging.getLogger(__name__)
 
-_MAX_INPUT_CHARS = 50_000  # ramen-ai API limit for `input`
+_MAX_INPUT_CHARS = 50_000  # ramen ai API limit for `input`
 
 
 class RamenGovernedModel(mlflow.pyfunc.PythonModel):
     """
-    An MLflow pyfunc wrapper that enforces ramen-ai algorithmic governance on
+    An MLflow pyfunc wrapper that enforces ramen ai algorithmic governance on
     every inference request.
 
     Parameters
     ----------
     bundle_ids:
-        Pre-built ramen-ai bundle slugs to evaluate against, e.g.
+        Pre-built ramen ai bundle slugs to evaluate against, e.g.
         ``["ramen__eu_ai_act_baseline"]``. At least one of *bundle_ids* or
         *policy_ids* must be supplied.
     policy_ids:
@@ -79,11 +79,11 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
         ``"openai"`` (default), ``"anthropic"``, ``"google"``, ``"synthetic"``,
         ``"hyperbolic"``.
     model_name:
-        A label recorded in the ramen-ai audit context, e.g.
+        A label recorded in the ramen ai audit context, e.g.
         ``"credit-risk-scorer-v3"``. Useful for tracing verdicts back to a
         registered model version.
     base_url:
-        Override the ramen-ai API base URL.
+        Override the ramen ai API base URL.
     timeout:
         HTTP timeout in seconds for the evaluation call.
     fail_closed:
@@ -256,14 +256,14 @@ class RamenGovernedModel(mlflow.pyfunc.PythonModel):
         except Exception as exc:
             if not self.fail_closed:
                 logger.warning(
-                    "ramen-ai evaluation failed and fail_closed=False; "
+                    "ramen ai evaluation failed and fail_closed=False; "
                     "allowing inference unevaluated: %s",
                     exc,
                 )
                 return
             raise GovernanceDeniedException(
                 steering=(
-                    f"ramen-ai firewall unreachable ({type(exc).__name__}); "
+                    f"ramen ai firewall unreachable ({type(exc).__name__}); "
                     f"failing closed."
                 ),
                 receipt_verified=False,

@@ -1,6 +1,6 @@
-"""Stable bundle slugs for ramen-ai integrations.
+"""Stable bundle slugs for ramen ai integrations.
 
-Bundle membership is resolved by the ramen-ai server: pass ``bundle_ids`` to
+Bundle membership is resolved by the ramen ai server: pass ``bundle_ids`` to
 ``RamenClient.evaluate_compliance`` and read ``policy_ids`` on the response for
 the authoritative list. These constants only name the production bundles.
 """

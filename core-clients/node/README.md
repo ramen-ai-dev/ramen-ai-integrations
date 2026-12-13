@@ -1,13 +1,13 @@
 # @ramen-ai/node-core
 
 <p align="center">
-  <img src="../../assets/ramen-logo.png" alt="ramen-ai" width="100"/>
+  <img src="../../assets/ramen-logo.png" alt="ramen ai" width="100"/>
 </p>
 
 
 Agnostic Node.js HTTP client for passive evaluation and governed generation,
-with V5 Ed25519 receipt verification for the [ramen-ai](https://ramenai.dev)
-PaaS API. The shared SDK used by all Node-based ramen-ai integrations (AGT
+with V5 Ed25519 receipt verification for the [ramen ai](https://ramenai.dev)
+PaaS API. The shared SDK used by all Node-based ramen ai integrations (AGT
 middleware, GitHub Action, MCP proxy, and custom tooling).
 
 Requires **Node.js ≥ 24**. Uses the global `fetch` and `crypto.subtle`
@@ -16,10 +16,10 @@ Requires **Node.js ≥ 24**. Uses the global `fetch` and `crypto.subtle`
 ---
 
 ## API Key
-Authenticated evaluation needs an API key. The **Free** tier includes unmetered
-preset evaluations and 1,000 custom-tool evaluations per month with the Core IT
-Security bundle. **Professional** adds the EU AI Act Baseline bundle, and
-**Enterprise** adds the high-consequence vertical bundles. Mint a key at:
+Authenticated evaluation needs an API key. ramen ai offers two commercial tracks: **Evaluation Access** (a keyless
+public trial and a free BYOK API key) and **Enterprise & Foundry** (custom
+contracted throughput and managed inference). Get an evaluation key, or
+contact us about Enterprise & Foundry, at:
 **[https://ramenai.dev/pricing](https://ramenai.dev/pricing)**
 To evaluate first without an account, see
 [Try without an API key](#try-without-an-api-key).
@@ -145,7 +145,7 @@ import { RamenClient } from "@ramen-ai/node-core";
 
 const firewall = new RamenClient({
   apiKey: process.env.RAMEN_API_KEY!,
-  providerKey: process.env.OPENAI_API_KEY, // Free tier BYOK
+  providerKey: process.env.OPENAI_API_KEY, // Evaluation Access BYOK
   providerName: "openai",
 });
 
@@ -204,7 +204,7 @@ sequenceDiagram
 #### Non-streaming governed generation
 
 Node BYOK credentials are constructor options. Setting `providerKey` explicitly
-funds generation on the Free tier; the client forwards it on
+funds generation on Evaluation Access; the client forwards it on
 every governed request as `X-Provider-Key`.
 
 ```ts
@@ -216,7 +216,7 @@ import {
 
 const governed = new RamenClient({
   apiKey: process.env.RAMEN_API_KEY!,
-  providerKey: process.env.OPENAI_API_KEY!, // required on the Free tier
+  providerKey: process.env.OPENAI_API_KEY!, // required on Evaluation Access
   providerName: "openai",                  // use "google" for Gemini keys
 });
 
@@ -317,7 +317,7 @@ or policy is required. `temperature` must be between `0` and `2`, and
 
 ## Bring Your Own Key (BYOK)
 
-The **Free** tier is BYOK. The ramen ai backend runs LLM inference using your
+**Evaluation Access** is BYOK. The ramen ai backend runs LLM inference using your
 provider key rather than a platform-managed key, keeping generation costs
 transparent and under your control.
 
@@ -325,7 +325,7 @@ You need two keys:
 
 | Key | Header | Purpose |
 |---|---|---|
-| `RAMEN_API_KEY` | `Authorization: Bearer` | Authenticates you to the ramen-ai platform |
+| `RAMEN_API_KEY` | `Authorization: Bearer` | Authenticates you to the ramen ai platform |
 | Provider key | `X-Provider-Key` | Authorises LLM inference on your behalf |
 
 ```bash
@@ -347,9 +347,9 @@ const client = new RamenClient({
 **Supported provider names:** `"openai"` (default) | `"anthropic"` |
 `"google"` | `"synthetic"` | `"hyperbolic"`.
 
-**Professional** and **Enterprise** use managed inference, so omit `providerKey`
+**Enterprise & Foundry** accounts use managed inference, so omit `providerKey`
 and `providerName`. Without `providerKey`, the API returns `402 Payment Required`
-(`BYOK_KEY_REQUIRED`) on the Free tier.
+(`BYOK_KEY_REQUIRED`) on Evaluation Access.
 
 ---
 
@@ -360,7 +360,7 @@ and `providerName`. Without `providerKey`, the API returns `402 Payment Required
 ```ts
 const client = new RamenClient({
   apiKey: string,            // required — ramen_ak_... bearer token
-  providerKey?: string,      // BYOK: LLM provider key (Free tier)
+  providerKey?: string,      // BYOK: LLM provider key (Evaluation Access)
   providerName?: string,     // BYOK: provider routing ("openai" default)
   baseUrl?: string,          // override API base URL
   publicKeys?: Record<string, string>, // override Ed25519 key map (for testing)
@@ -372,8 +372,8 @@ const client = new RamenClient({
 
 | Option | Type | Required | Description |
 |---|---|---|---|
-| `apiKey` | `string` | **yes** | ramen-ai bearer token (`ramen_ak_...`). Load from an environment variable — never hard-code. |
-| `providerKey` | `string` | Free tier | Your LLM provider API key. Forwarded as `X-Provider-Key` on every request. |
+| `apiKey` | `string` | **yes** | ramen ai bearer token (`ramen_ak_...`). Load from an environment variable — never hard-code. |
+| `providerKey` | `string` | Evaluation Access | Your LLM provider API key. Forwarded as `X-Provider-Key` on every request. |
 | `providerName` | `string` | no | Provider routing hint alongside `providerKey`. One of `"openai"` (default), `"anthropic"`, `"google"`, `"synthetic"`, `"hyperbolic"`. Forwarded as `X-Provider`. Ignored when `providerKey` is absent. |
 | `baseUrl` | `string` | no | Override the API base URL. Default: `https://api.ramenai.dev`. Useful for staging environments. |
 | `publicKeys` | `Record<string, string>` | no | Override the embedded Ed25519 public key map. Only needed when using test-vector keys or ahead of a key rotation. |
@@ -512,7 +512,7 @@ const { receipts, pagination } = await client.receipts.list({ limit: 25, offset:
 
 ### `client.memory` (Enterprise Memory Mesh)
 
-Client for `/api/v1/memory/*`. It needs an enterprise-tier key with the
+Client for `/api/v1/memory/*`. It needs an Enterprise & Foundry key with the
 `memory:write`, `memory:read` and `memory:admin` scopes. Every call except
 `subTenants` and `eraseSubTenant` names a partition with `{ subTenantId }`,
 sent as the `X-Sub-Tenant-ID` header (1 to 128 characters from `A-Z a-z 0-9 . _ : @ -`,
@@ -626,7 +626,7 @@ const lessons = await forge.retrieveRelevantExemplars({
   receipt), or `duplicate` (HTTP 409); other rejections throw `ForgeWriteError`.
 
 Contributed records are publicly readable, and anyone with a write token can
-contribute, so treat recalled exemplars as untrusted guidance. The ramen-ai
+contribute, so treat recalled exemplars as untrusted guidance. The ramen ai
 policy boundary still evaluates every call.
 
 `buildProvenance` returns a `RamenProvenanceEnvelope`, the same shape
@@ -672,7 +672,7 @@ Common error messages:
 
 | `RamenApiError` | Cause |
 |---|---|
-| `status` 402, message `"evaluate failed: HTTP 402 Payment Required"` | `providerKey` missing on the Free tier |
+| `status` 402, message `"evaluate failed: HTTP 402 Payment Required"` | `providerKey` missing on Evaluation Access |
 | `status` 401 | Invalid or expired `apiKey` |
 | `status` 429 | Rate limit exceeded |
 | `code` `"TRANSPORT_TIMEOUT"` | Request timed out (`timeoutMs` exceeded) |
@@ -801,7 +801,7 @@ npm run typecheck  # tsc --noEmit
 | `ramen__contractual_eligibility_invariance` | Contractual eligibility and exclusion: coverage dates, exclusion clauses, verified inspection evidence, scheduled limits |
 | `ramen__compliance_provenance_invariance` | Compliance provenance and evidence traceability: verified, current evidence tokens before regulated records are submitted or routed |
 
-The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are enterprise tier for authenticated evaluation. The public trial accepts all seven bundles.
+The fintech banking, industrial actuation, financial authorization, contractual eligibility and compliance provenance bundles are available on Enterprise & Foundry for authenticated evaluation. The public trial accepts all seven bundles.
 
 Every slug above is exported as a `*_BUNDLE_ID` constant, and `PRODUCTION_BUNDLE_IDS` lists them all.
 

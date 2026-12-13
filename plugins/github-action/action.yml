@@ -1,25 +1,25 @@
-name: "ramen-ai PR Compliance Interceptor"
+name: "ramen ai PR Compliance Interceptor"
 description: >-
   PR semantic firewall. Scans AI prompt changes, evaluates against compliance policies, and fails CI with a signed receipt.
-author: "ramen-ai"
+author: "ramen ai"
 branding:
   icon: "shield"
   color: "gray-dark"
 
 inputs:
   ramen_api_key:
-    description: "ramen-ai PaaS API key (e.g. ramen_ak_...). Provide via a secret."
+    description: "ramen ai PaaS API key (e.g. ramen_ak_...). Provide via a secret."
     required: true
   bundle_ids:
     description: >-
-      Comma-separated ramen-ai bundle ids to evaluate the diff against (e.g.
+      Comma-separated ramen ai bundle ids to evaluate the diff against (e.g.
       "ramen__eu_ai_act_baseline,ramen__shield_core_it"). Leave empty to test
       raw policies via `policy_ids` instead.
     required: false
     default: ""
   policy_ids:
     description: >-
-      Comma-separated ramen-ai policy ids for raw policy testing when no bundle
+      Comma-separated ramen ai policy ids for raw policy testing when no bundle
       is supplied. At least one of `bundle_ids` or `policy_ids` must resolve to
       a value, otherwise the evaluation cannot run.
     required: false
@@ -29,7 +29,7 @@ inputs:
     required: false
     default: ${{ github.token }}
   base_url:
-    description: "Override the ramen-ai API base URL (defaults to the production endpoint)."
+    description: "Override the ramen ai API base URL (defaults to the production endpoint)."
     required: false
     default: ""
   file_extensions:
@@ -47,8 +47,8 @@ inputs:
   provider_key:
     description: >-
       BYOK (Bring Your Own Key) — your LLM provider API key (e.g. an OpenAI or
-      Anthropic key). Required on the Free tier, where ramen ai uses your own
-      key to run LLM inference. Omit on Professional and Enterprise, which use
+      Anthropic key). Required on Evaluation Access, where ramen ai uses your own
+      key to run LLM inference. Omit on Enterprise & Foundry, which use
       managed inference. Store the key as a GitHub Secret and pass it via your
       workflow file — never inline a key value here.
     required: false
@@ -57,7 +57,7 @@ inputs:
     description: >-
       Provider identity paired with provider_key. Accepted values include
       "openai", "anthropic", and "google". Omit with provider_key on
-      Professional and Enterprise to use managed inference.
+      Enterprise & Foundry to use managed inference.
     required: false
     default: ""
 

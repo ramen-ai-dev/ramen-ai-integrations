@@ -1,7 +1,7 @@
 {
   "name": "@ramen-ai/agt-middleware",
   "version": "0.1.0",
-  "description": "ramen-ai L2 Semantic Firewall middleware for the Microsoft Agent Governance Toolkit (TypeScript SDK)",
+  "description": "ramen ai pre-execution semantic firewall middleware for the Microsoft Agent Governance Toolkit (TypeScript SDK)",
   "license": "UNLICENSED",
   "private": true,
   "type": "module",

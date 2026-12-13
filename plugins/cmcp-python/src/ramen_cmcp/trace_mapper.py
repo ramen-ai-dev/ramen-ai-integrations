@@ -1,4 +1,4 @@
-"""Map verified ramen-ai V5 receipts to signed TRACE v0.2 Level 0 records.
+"""Map verified ramen ai V5 receipts to signed TRACE v0.2 Level 0 records.
 
 The V5 receipt contract is authoritative for receipt identity, policy identifiers,
 and the exact signed evaluation payload. TRACE claims not present in that contract
@@ -50,7 +50,7 @@ def build_trace_record(
     omitted because a V5 evaluation receipt is not an MCP/A2A transcript.
 
     The dedicated Ed25519 signing key is loaded from ``TRACE_PRIVATE_KEY_PEM``.
-    There is deliberately no ephemeral-key fallback and no use of the ramen-ai
+    There is deliberately no ephemeral-key fallback and no use of the ramen ai
     receipt verification keys.
 
     Only ``ramen_pk_v1`` is trusted by default. ``extra_keys`` exists for
@@ -107,7 +107,7 @@ def _load_trace_signing_key() -> Ed25519PrivateKey:
     if not pem:
         raise RuntimeError(
             f"{TRACE_PRIVATE_KEY_ENV} is required; refusing to generate an ephemeral "
-            "TRACE key or reuse a ramen-ai receipt key"
+            "TRACE key or reuse a ramen ai receipt key"
         )
 
     try:

@@ -25458,10 +25458,10 @@ function isScannableFile(filename, extensions) {
 }
 function renderComment(blocked, errored, failOnUnverifiedReceipt) {
   const lines = [];
-  lines.push("## \u{1F6D1} ramen-ai Compliance Firewall \u2014 **[BLOCKED]**");
+  lines.push("## \u{1F6D1} ramen ai Compliance Firewall \u2014 **[BLOCKED]**");
   lines.push("");
   lines.push(
-    "This pull request introduces changes that the ramen-ai L2 Semantic Firewall evaluated as **non-compliant**. The CI build has been failed. Each finding below is backed by a self-describing Ed25519 cryptographic receipt."
+    "This pull request introduces changes that the ramen ai pre-execution semantic firewall evaluated as **non-compliant**. The CI build has been failed. Each finding below is backed by a self-describing Ed25519 cryptographic receipt."
   );
   lines.push("");
   for (const { file, verdict } of blocked) {
@@ -25508,7 +25508,7 @@ function renderComment(blocked, errored, failOnUnverifiedReceipt) {
   }
   lines.push("---");
   lines.push(
-    "<sub>Posted by the ramen-ai PR Compliance Interceptor. Each receipt is independently verifiable against the published Ed25519 public key.</sub>"
+    "<sub>Posted by the ramen ai PR Compliance Interceptor. Each receipt is independently verifiable against the published Ed25519 public key.</sub>"
   );
   return lines.join("\n");
 }
@@ -25534,7 +25534,7 @@ async function run() {
   const failOnUnverifiedReceipt = (getInput("fail_on_unverified_receipt") || "true").toLowerCase() !== "false";
   if (bundleIds.length === 0 && policyIds.length === 0) {
     setFailed(
-      "Configuration error: provide at least one of `bundle_ids` or `policy_ids`. The ramen-ai evaluation cannot run without a policy target."
+      "Configuration error: provide at least one of `bundle_ids` or `policy_ids`. The ramen ai evaluation cannot run without a policy target."
     );
     return;
   }
@@ -25570,7 +25570,7 @@ async function run() {
     );
     return;
   }
-  info(`Evaluating ${scanTargets.length} changed file(s) against ramen-ai.`);
+  info(`Evaluating ${scanTargets.length} changed file(s) against ramen ai.`);
   const client = new RamenClient({
     apiKey,
     ...baseUrl2 ? { baseUrl: baseUrl2 } : {},
@@ -25617,16 +25617,16 @@ async function run() {
     setOutput("blocked", "true");
     setOutput("blocked_count", String(blocked.length));
     setFailed(
-      `ramen-ai firewall BLOCKED this pull request: ${blocked.length} non-compliant file(s)` + (hardFailures ? `, ${errored.length} file(s) could not be evaluated (fail-closed).` : ".")
+      `ramen ai firewall BLOCKED this pull request: ${blocked.length} non-compliant file(s)` + (hardFailures ? `, ${errored.length} file(s) could not be evaluated (fail-closed).` : ".")
     );
     return;
   }
   setOutput("blocked", "false");
   setOutput("blocked_count", "0");
-  info("\u2705 ramen-ai firewall: all scanned changes are compliant.");
+  info("\u2705 ramen ai firewall: all scanned changes are compliant.");
 }
 run().catch((err) => {
-  setFailed(`ramen-ai PR Compliance Interceptor crashed: ${err.message}`);
+  setFailed(`ramen ai PR Compliance Interceptor crashed: ${err.message}`);
 });
 /*! Bundled license information:
 

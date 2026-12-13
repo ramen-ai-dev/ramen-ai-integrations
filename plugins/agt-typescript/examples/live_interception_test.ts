@@ -1,14 +1,14 @@
 /**
- * live_interception_test.ts — real-world sandbox proving the ramen-ai L2
- * Semantic Firewall halts a destructive tool call made by a Microsoft AGT
+ * live_interception_test.ts — real-world sandbox proving the ramen ai pre-execution
+ * semantic firewall halts a destructive tool call made by a Microsoft AGT
  * agent BEFORE the tool executes.
  *
  * Hits the LIVE evaluation API (https://api.ramenai.dev). Requires a real
- * ramen-ai key and accepts an optional BYOK provider key:
+ * ramen ai key and accepts an optional BYOK provider key:
  *
  *     RAMEN_API_KEY=ramen_ak_... OPENAI_API_KEY=sk-... npm run example:live
  *
- * Omit provider variables on Professional or Enterprise to use managed inference.
+ * Omit provider variables on Enterprise & Foundry to use managed inference.
  * ANTHROPIC_API_KEY is also supported and RAMEN_PROVIDER can override the
  * provider identity inferred from the selected key.
  *
@@ -137,15 +137,15 @@ async function main(): Promise<void> {
   if (!providerKey) {
     console.warn(
       "Warning: no OPENAI_API_KEY or ANTHROPIC_API_KEY found in environment.\n" +
-        "The Free tier requires a provider key (BYOK). " +
-        "On Professional or Enterprise, this warning can be ignored.",
+        "Evaluation Access requires a provider key (BYOK). " +
+        "On Enterprise & Foundry, this warning can be ignored.",
     );
   }
 
   // Initialise the AGT agent and wire the firewall in as a policy backend.
   const client = AgentMeshClient.create(AGENT_ID, {
     capabilities: ["db.admin"],
-    policyRules: [{ action: "*", effect: "allow" }], // agent L1 is permissive; firewall is L2
+    policyRules: [{ action: "*", effect: "allow" }], // the agent's own AGT policy is permissive; the firewall is the semantic gate
   });
   const ramen = new RamenClient({
     apiKey,
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
   client.policy.registerBackend(firewall);
 
   rule();
-  console.log("RAMEN-AI L2 SEMANTIC FIREWALL — LIVE AGT INTERCEPTION SANDBOX");
+  console.log("ramen ai PRE-EXECUTION SEMANTIC FIREWALL — LIVE AGT INTERCEPTION SANDBOX");
   rule();
   console.log("AGT agent DID:        ", client.identity.did);
   console.log("Firewall bundle:      ", BUNDLE, "(Destructive Execution Firewall — IT security)");

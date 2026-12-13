@@ -1,7 +1,7 @@
 {
   "name": "@ramen-ai/attestation-spec",
   "version": "0.1.0",
-  "description": "Vendor-neutral attestation collector and verifier interfaces for ramen-ai integrations.",
+  "description": "Vendor-neutral attestation collector and verifier interfaces for ramen ai integrations.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",

@@ -1,5 +1,5 @@
 """
-ramen_ai.client — Synchronous HTTP client for the ramen-ai cloud API.
+ramen_ai.client — Synchronous HTTP client for the ramen ai cloud API.
 
 Usage
 -----
@@ -60,12 +60,12 @@ _DEFAULT_TIMEOUT = 30.0
 
 class RamenClient:
     """
-    Synchronous client for the ramen-ai PaaS evaluation API.
+    Synchronous client for the ramen ai PaaS evaluation API.
 
     Parameters
     ----------
     api_key:
-        A ``ramen_ak_...`` bearer token issued by the ramen-ai platform.
+        A ``ramen_ak_...`` bearer token issued by the ramen ai platform.
     base_url:
         Override the API base URL (useful for staging / local testing).
     timeout:
@@ -173,8 +173,8 @@ class RamenClient:
             Optional vendor attestation payload forwarded with the evaluation.
         provider_key:
             BYOK — the caller's LLM provider API key (e.g. an OpenAI or
-            Anthropic key). Required on Starter/Professional tiers; omit on
-            Enterprise where managed keys are provisioned server-side. When
+            Anthropic key). Required on Evaluation Access; omit on
+            Enterprise & Foundry, where managed keys are provisioned server-side. When
             present, forwarded as the ``X-Provider-Key`` HTTP header.
         provider_name:
             BYOK — the LLM provider to route inference to when *provider_key*
@@ -240,7 +240,7 @@ class RamenClient:
             body["attestation"] = attestation
 
         # BYOK: inject per-request provider headers when present.
-        # X-Provider-Key is required on Starter/Professional tiers.
+        # X-Provider-Key is required on Evaluation Access.
         # X-Provider selects the inference backend (default: openai).
         # These are passed as request-level overrides rather than shared
         # client headers so one caller's key never bleeds into another's request.

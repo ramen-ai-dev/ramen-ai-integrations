@@ -373,7 +373,7 @@ def build_report(results: list[AuditResult]) -> str:
             "",
             (
                 f"The auditor submitted {len(results)} historical assistant outputs to a single "
-                f"ramen-ai client shared across {MAX_WORKERS} concurrent workers. Each verdict was "
+                f"ramen ai client shared across {MAX_WORKERS} concurrent workers. Each verdict was "
                 "evaluated against the configured policy UUID. Receipt evidence was accepted only "
                 "when the SDK reported successful local verification."
             ),

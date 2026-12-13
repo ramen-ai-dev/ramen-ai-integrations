@@ -49,7 +49,7 @@ def verify_v5_receipt(
     *,
     extra_keys: dict[str, str] | None = None,
 ) -> tuple[bool, str | None]:
-    """Verify a ramen-ai V5 receipt.
+    """Verify a ramen ai V5 receipt.
 
     Performs both verification steps from v5-conformance.md §4.3:
     Ed25519 signature over ``canonical_payload``, and SHA-256 input binding.
