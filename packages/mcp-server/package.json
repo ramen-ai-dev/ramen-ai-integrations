@@ -1,0 +1,63 @@
+{
+  "name": "@ramen-ai/mcp-server",
+  "version": "0.1.0",
+  "description": "Standalone MCP server for ramen ai vertical governance, offline Schema V5 Ed25519 receipt verification, and ramen foundry scaffolding.",
+  "license": "MIT",
+  "homepage": "https://ramenai.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ramen-ai-dev/ramen-ai-integrations.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/ramen-ai-dev/ramen-ai-integrations/issues"
+  },
+  "keywords": [
+    "ramen-ai",
+    "mcp",
+    "mcp-server",
+    "ai-governance",
+    "ed25519",
+    "receipts",
+    "policy"
+  ],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "ramen-mcp-server": "dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then((m)=>m.chmodSync('dist/index.js',0o755))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@ramen-ai/node-core": "^0.3.7",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "mcpName": "dev.ramenai/mcp-server"
+}

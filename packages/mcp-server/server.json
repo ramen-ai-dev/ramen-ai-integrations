@@ -1,0 +1,50 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.ramenai/mcp-server",
+  "description": "Standalone MCP server for ramen ai vertical governance, offline Schema V5 Ed25519 receipt verification, and ramen foundry scaffolding",
+  "title": "ramen ai mcp server",
+  "version": "0.1.0",
+  "websiteUrl": "https://ramenai.dev",
+  "repository": {
+    "url": "https://github.com/ramen-ai-dev/ramen-ai-integrations",
+    "source": "github",
+    "subfolder": "packages/mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@ramen-ai/mcp-server",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "RAMEN_API_KEY",
+          "description": "ramen ai API key. Required for ramen_evaluate_action and authenticated ramen_test_payload calls. Leave unset to use offline builder tools and keyless public trial evaluation in ramen_test_payload.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "RAMEN_BASE_URL",
+          "description": "Optional ramen ai API base URL override (default https://api.ramenai.dev; EU region https://eu.ramenai.dev).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "RAMEN_PROVIDER_KEY",
+          "description": "Optional BYOK provider API key forwarded as X-Provider-Key when RAMEN_API_KEY is set. Omit for managed inference.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "RAMEN_PROVIDER",
+          "description": "Optional BYOK provider identifier forwarded as X-Provider alongside RAMEN_PROVIDER_KEY. Ignored when RAMEN_PROVIDER_KEY is unset.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
